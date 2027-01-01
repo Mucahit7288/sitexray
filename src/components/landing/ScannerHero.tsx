@@ -48,9 +48,20 @@ export function ScannerHero() {
         body: JSON.stringify({ url: trimmed }),
       });
 
-      const payload = await response.json();
+      const rawText = await response.text();
+      let payload: { id?: string; error?: string } | null = null;
+      try {
+        payload = rawText ? (JSON.parse(rawText) as { id?: string; error?: string }) : null;
+      } catch {
+        payload = null;
+      }
+
       if (!response.ok || !payload?.id) {
-        setErrorMsg(payload?.error || "Unable to scan target URL.");
+        const fallbackMsg =
+          response.status === 504
+            ? "Target site took too long to respond (HTTP 504). Please try again."
+            : `HTTP ${response.status} — server returned an unexpected response.`;
+        setErrorMsg(payload?.error || fallbackMsg);
         setIsScanning(false);
         return;
       }

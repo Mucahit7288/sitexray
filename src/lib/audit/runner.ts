@@ -1,9 +1,12 @@
 import crypto from "node:crypto";
 import { siteConfig } from "@/config/site";
-import { generateTeardown } from "./ai-teardown";
+import {
+  buildDeterministicTeardown,
+  generateTeardown,
+} from "./ai-teardown";
 import { extractSiteData } from "./html-extractor";
 import { buildOutreachDrafts } from "./outreach";
-import { fetchPageSpeedMetrics } from "./pagespeed";
+import { buildFallbackMetrics, fetchPageSpeedMetrics } from "./pagespeed";
 import { scoreAudit } from "./scorer";
 import { saveReport } from "./store";
 import type { AuditReport } from "./types";
@@ -36,9 +39,19 @@ export async function runSiteAudit(
     html: fetchRes.html,
   });
 
-  const pageSpeed = await fetchPageSpeedMetrics(extracted);
+  // Compute fast preliminary findings so PageSpeed & Gemini run in parallel
+  const prelim = scoreAudit(extracted, buildFallbackMetrics(extracted));
+
+  const [pageSpeed, initialTeardown] = await Promise.all([
+    fetchPageSpeedMetrics(extracted),
+    generateTeardown(extracted, prelim.overallScore, prelim.findings),
+  ]);
+
   const { overallScore, categories, findings } = scoreAudit(extracted, pageSpeed);
-  const teardown = await generateTeardown(extracted, overallScore, findings);
+  const teardown =
+    initialTeardown.source === "deterministic"
+      ? buildDeterministicTeardown(extracted, overallScore, findings)
+      : initialTeardown;
 
   const id = createReportId(extracted.domain);
   const baseUrl = (originUrl || siteConfig.url).replace(/\/+$/, "");

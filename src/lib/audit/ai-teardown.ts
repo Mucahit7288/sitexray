@@ -85,7 +85,7 @@ const jsonSchemaForGemini = {
   ],
 };
 
-function buildDeterministicTeardown(
+export function buildDeterministicTeardown(
   extracted: ExtractedSiteData,
   overallScore: number,
   findings: AuditFinding[]
@@ -182,7 +182,7 @@ export async function generateTeardown(
       })),
     };
 
-    const interaction = await ai.interactions.create({
+    const interactionPromise = ai.interactions.create({
       model: siteConfig.audit.geminiModel,
       store: false,
       input: [
@@ -190,8 +190,9 @@ export async function generateTeardown(
         "Return strict JSON matching the schema in both English (en) and Turkish (tr).",
         "CRITICAL HONESTY RULE: Use ONLY facts from the extracted site data below. NEVER invent customer reviews, fake star ratings, fake revenue numbers, years in business, or client counts.",
         "PLAIN LANGUAGE RULE: Avoid developer jargon like DOM, TTFB, H1, JSON-LD, viewport, or meta tags in executiveSummary and capabilities.",
+        "Do NOT write a hardcoded numeric score like 54/100 inside executiveSummary (scores are displayed separately beside the summary).",
         "Keep headlineStart short (2-5 words) and headlineItalic short (2-3 words).",
-        "Keep executiveSummary concise (2 friendly sentences max) citing the real score and top business issue.",
+        "Keep executiveSummary concise (2 friendly sentences max) highlighting the top 1-2 business opportunities for this domain.",
         `DATA: ${JSON.stringify(promptPayload)}`,
       ].join("\n"),
       response_format: {
@@ -199,6 +200,21 @@ export async function generateTeardown(
         mime_type: "application/json",
         schema: jsonSchemaForGemini,
       },
+    });
+
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      timeoutHandle = setTimeout(
+        () => reject(new Error(`Gemini timeout after ${siteConfig.audit.aiTimeoutMs}ms`)),
+        siteConfig.audit.aiTimeoutMs
+      );
+    });
+
+    const interaction = await Promise.race([
+      interactionPromise,
+      timeoutPromise,
+    ]).finally(() => {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     });
 
     const rawText = interaction.output_text;

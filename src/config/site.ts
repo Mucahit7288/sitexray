@@ -47,10 +47,11 @@ export const siteConfig = {
     windowMs: 60_000,
   },
   audit: {
-    fetchTimeoutMs: 10_000,
+    fetchTimeoutMs: 7_500,
     maxHtmlBytes: 1_500_000,
     maxRedirects: 3,
-    pageSpeedTimeoutMs: 8_000,
-    geminiModel: "gemini-helium",
+    pageSpeedTimeoutMs: 9_000,
+    aiTimeoutMs: 9_000,
+    geminiModel: "gemini-3.5-flash-lite",
   },
 } as const;
