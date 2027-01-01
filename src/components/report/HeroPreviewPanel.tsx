@@ -22,16 +22,93 @@ interface HeroPreviewPanelProps {
 }
 
 type PreviewMode = "after" | "before" | "compare";
+type LuxuryTheme = "editorial" | "obsidian" | "boutique";
+
+interface ThemePalette {
+  pageBg: string;
+  headerBg: string;
+  bandBg: string;
+  cardBg: string;
+  border: string;
+  ink: string;
+  muted: string;
+  accent: string;
+  ctaText: string;
+  swatch: string;
+  contactBg: string;
+  contactInk: string;
+  contactMuted: string;
+  footerBg: string;
+  footerInk: string;
+}
 
 export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps) {
   const { locale, dict } = useLanguage();
   const [mode, setMode] = useState<PreviewMode>("after");
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
+  const [theme, setTheme] = useState<LuxuryTheme>("editorial");
   const [beforeScroll, setBeforeScroll] = useState({ pct: 0, moved: false });
   const [afterScroll, setAfterScroll] = useState({ pct: 0, moved: false });
 
-  const accent = blueprint.accentColorHex || "#0B7A4B";
+  const brandAccent = blueprint.accentColorHex || "#0B7A4B";
   const isCompact = mode === "compare" || viewport === "mobile";
+
+  const themes: Record<LuxuryTheme, ThemePalette> = {
+    editorial: {
+      pageBg: "#FFFFFF",
+      headerBg: "rgba(255,255,255,0.95)",
+      bandBg: "#F7F9F8",
+      cardBg: "#FFFFFF",
+      border: "#E1E7E4",
+      ink: "#0E171B",
+      muted: "#4F6269",
+      accent: brandAccent,
+      ctaText: "#FFFFFF",
+      swatch: "#FFFFFF",
+      contactBg: "#090E11",
+      contactInk: "#F2F6F4",
+      contactMuted: "#8EA1A8",
+      footerBg: "#060A0C",
+      footerInk: "#8EA1A8",
+    },
+    obsidian: {
+      pageBg: "#090E11",
+      headerBg: "rgba(9,14,17,0.94)",
+      bandBg: "#0F161B",
+      cardBg: "#141D23",
+      border: "#1E2A31",
+      ink: "#F2F6F4",
+      muted: "#8EA1A8",
+      accent: "#2FE59B",
+      ctaText: "#090E11",
+      swatch: "#090E11",
+      contactBg: "#060A0C",
+      contactInk: "#F2F6F4",
+      contactMuted: "#8EA1A8",
+      footerBg: "#040709",
+      footerInk: "#6F8188",
+    },
+    boutique: {
+      pageBg: "#FAF6F0",
+      headerBg: "rgba(250,246,240,0.95)",
+      bandBg: "#F2EAE0",
+      cardBg: "#FDFBF8",
+      border: "#E2D6C6",
+      ink: "#1C1815",
+      muted: "#65584D",
+      accent: "#8A5A3B",
+      ctaText: "#FAF6F0",
+      swatch: "#C6A07C",
+      contactBg: "#1C1815",
+      contactInk: "#FAF6F0",
+      contactMuted: "#C2B5A7",
+      footerBg: "#14110E",
+      footerInk: "#A89B8E",
+    },
+  };
+
+  const t = themes[theme];
+  const accent = t.accent;
 
   const handleScroll = (
     e: React.UIEvent<HTMLDivElement>,
@@ -324,32 +401,43 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
   );
 
   const renderAfterCard = (compact: boolean) => (
-    <div className="relative rounded-xl border border-hairline-strong bg-surface overflow-hidden shadow-[0_22px_55px_rgba(9,14,17,0.11)] flex flex-col">
+    <div
+      className="relative rounded-xl border overflow-hidden shadow-[0_22px_55px_rgba(9,14,17,0.14)] flex flex-col transition-colors duration-300"
+      style={{ backgroundColor: t.pageBg, borderColor: t.border }}
+    >
       {renderChromeBar("after", afterScroll.pct, viewport === "mobile" && mode !== "compare")}
 
       {/* Scrollable full-page redesigned concept */}
       <div
         onScroll={(e) => handleScroll(e, setAfterScroll)}
-        className={`${frameHeightClass} overflow-y-auto mono-scroll bg-surface`}
+        className={`${frameHeightClass} overflow-y-auto mono-scroll transition-colors duration-300`}
+        style={{ backgroundColor: t.pageBg }}
       >
         {/* Sticky inside-preview header */}
         <div
-          className={`sticky top-0 z-10 bg-surface/95 backdrop-blur border-b border-hairline flex items-center justify-between gap-3 ${
+          className={`sticky top-0 z-10 backdrop-blur border-b flex items-center justify-between gap-3 transition-colors duration-300 ${
             compact ? "px-5 py-3" : "px-7 sm:px-10 py-3.5"
           }`}
+          style={{ backgroundColor: t.headerBg, borderColor: t.border }}
         >
           <div className="inline-flex items-center gap-2.5 min-w-0">
             <span
               className="w-3 h-3 rounded-sm shrink-0"
               style={{ backgroundColor: accent }}
             />
-            <span className="text-sm font-semibold tracking-[-0.015em] text-ink-light truncate">
+            <span
+              className="text-sm font-semibold tracking-[-0.015em] truncate"
+              style={{ color: t.ink }}
+            >
               {blueprint.brandName}
             </span>
           </div>
 
           {!compact && (
-            <div className="hidden md:flex items-center gap-6 text-[13px] text-muted-light">
+            <div
+              className="hidden md:flex items-center gap-6 text-[13px]"
+              style={{ color: t.muted }}
+            >
               {blueprint.navItems.slice(0, 4).map((item) => (
                 <span key={item} className="truncate max-w-[110px]">
                   {item}
@@ -359,12 +447,12 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
           )}
 
           <span
-            className={`shrink-0 font-semibold rounded-md text-white whitespace-nowrap ${
+            className={`shrink-0 font-semibold rounded-md whitespace-nowrap ${
               compact
                 ? "text-[10.5px] px-2.5 py-1.5 max-w-[165px] truncate"
                 : "text-xs px-3.5 py-2"
             }`}
-            style={{ backgroundColor: accent }}
+            style={{ backgroundColor: accent, color: t.ctaText }}
           >
             {blueprint.primaryCta[locale]}
           </span>
@@ -372,9 +460,10 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
 
         {/* 1. Spacious Editorial Hero */}
         <div
-          className={`border-b border-hairline ${
+          className={`border-b transition-colors duration-300 ${
             compact ? "p-5 sm:p-7 space-y-6" : "p-7 sm:p-12 lg:p-14"
           }`}
+          style={{ borderColor: t.border }}
         >
           <div
             className={`grid gap-8 items-center ${
@@ -382,7 +471,14 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
             }`}
           >
             <div className={compact ? "space-y-4" : "lg:col-span-7 space-y-6"}>
-              <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-daylight border border-hairline font-mono text-[10px] tracking-[0.1em] uppercase text-muted-light max-w-full">
+              <div
+                className="inline-flex items-center gap-2 px-2.5 py-1 rounded border font-mono text-[10px] tracking-[0.1em] uppercase max-w-full"
+                style={{
+                  backgroundColor: t.bandBg,
+                  borderColor: t.border,
+                  color: t.muted,
+                }}
+              >
                 <span
                   className="w-1.5 h-1.5 rounded-full shrink-0"
                   style={{ backgroundColor: accent }}
@@ -393,11 +489,12 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
               </div>
 
               <h3
-                className={`font-serif leading-[1.02] tracking-[-0.02em] text-ink-light ${
+                className={`font-serif leading-[1.02] tracking-[-0.02em] ${
                   compact
                     ? "text-[32px] sm:text-[36px]"
                     : "text-[42px] sm:text-[54px] lg:text-[58px]"
                 }`}
+                style={{ color: t.ink }}
               >
                 {blueprint.headlineStart[locale]}{" "}
                 <em className="italic font-normal" style={{ color: accent }}>
@@ -406,36 +503,53 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
               </h3>
 
               <p
-                className={`leading-relaxed text-muted-light max-w-xl ${
+                className={`leading-relaxed max-w-xl ${
                   compact ? "text-sm" : "text-[15px] sm:text-base"
                 }`}
+                style={{ color: t.muted }}
               >
                 {blueprint.subheadline[locale]}
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <span
-                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-sm font-semibold text-white shadow-sm"
-                  style={{ backgroundColor: accent }}
+                  className="inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-md text-sm font-semibold shadow-sm"
+                  style={{ backgroundColor: accent, color: t.ctaText }}
                 >
                   <span>{blueprint.primaryCta[locale]}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </span>
-                <span className="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-md text-sm font-semibold border border-hairline-strong text-ink-light bg-daylight/60">
+                <span
+                  className="inline-flex items-center min-h-[44px] px-5 py-2.5 rounded-md text-sm font-semibold border"
+                  style={{
+                    borderColor: t.border,
+                    backgroundColor: t.bandBg,
+                    color: t.ink,
+                  }}
+                >
                   {blueprint.secondaryCta[locale]}
                 </span>
               </div>
             </div>
 
             <div className={compact ? "" : "lg:col-span-5"}>
-              <div className="rounded-xl border border-hairline bg-daylight p-5 space-y-3.5">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
+              <div
+                className="rounded-xl border p-5 space-y-3.5 transition-colors duration-300"
+                style={{ backgroundColor: t.bandBg, borderColor: t.border }}
+              >
+                <div
+                  className="flex items-center justify-between gap-2 pb-3 border-b"
+                  style={{ borderColor: t.border }}
+                >
+                  <span
+                    className="font-mono text-[10px] uppercase tracking-[0.1em]"
+                    style={{ color: t.muted }}
+                  >
                     {dict.report.afterChecklistTitle}
                   </span>
                   <span
-                    className="px-2 py-0.5 rounded font-mono text-[9px] tracking-[0.06em] text-white shrink-0"
-                    style={{ backgroundColor: accent }}
+                    className="px-2 py-0.5 rounded font-mono text-[9px] tracking-[0.06em] shrink-0"
+                    style={{ backgroundColor: accent, color: t.ctaText }}
                   >
                     {dict.report.afterBadge}
                   </span>
@@ -445,19 +559,26 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
                   {blueprint.capabilities.slice(0, 3).map((cap, idx) => (
                     <div
                       key={cap.en}
-                      className="flex items-center gap-3 rounded-lg bg-surface border border-hairline px-3.5 py-2.5"
+                      className="flex items-center gap-3 rounded-lg border px-3.5 py-2.5"
+                      style={{ backgroundColor: t.cardBg, borderColor: t.border }}
                     >
                       <span
-                        className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 text-white"
-                        style={{ backgroundColor: accent }}
+                        className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0"
+                        style={{ backgroundColor: accent, color: t.ctaText }}
                       >
                         <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-xs sm:text-sm font-medium text-ink-light leading-snug">
+                        <div
+                          className="text-xs sm:text-sm font-medium leading-snug"
+                          style={{ color: t.ink }}
+                        >
                           {cap[locale]}
                         </div>
-                        <div className="font-mono text-[10px] text-muted-light mt-0.5">
+                        <div
+                          className="font-mono text-[10px] mt-0.5"
+                          style={{ color: t.muted }}
+                        >
                           0{idx + 1} · {blueprint.navItems[idx] || blueprint.brandName}
                         </div>
                       </div>
@@ -471,26 +592,38 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
 
         {/* 2. Structured Mid-Page Section Flow */}
         <div
-          className={`bg-daylight border-b border-hairline space-y-5 ${
+          className={`border-b space-y-5 transition-colors duration-300 ${
             compact ? "p-5 sm:p-7" : "p-7 sm:p-12"
           }`}
+          style={{ backgroundColor: t.bandBg, borderColor: t.border }}
         >
           <div className="flex items-end justify-between gap-4">
             <div className="space-y-1">
-              <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-light">
+              <div
+                className="font-mono text-[10px] uppercase tracking-[0.12em]"
+                style={{ color: t.muted }}
+              >
                 {dict.report.afterSectionsTitle}
               </div>
-              <h4 className="font-serif text-2xl sm:text-3xl text-ink-light">
+              <h4
+                className="font-serif text-2xl sm:text-3xl"
+                style={{ color: t.ink }}
+              >
                 {blueprint.brandName}
               </h4>
             </div>
           </div>
 
-          <div className={`grid gap-4 ${compact ? "grid-cols-1" : "grid-cols-1 md:grid-cols-3"}`}>
+          <div
+            className={`grid gap-4 ${
+              compact ? "grid-cols-1" : "grid-cols-1 md:grid-cols-3"
+            }`}
+          >
             {sectionTopics.map((topic, idx) => (
               <div
                 key={`${topic}-${idx}`}
-                className="rounded-lg border border-hairline bg-surface p-5 space-y-3"
+                className="rounded-lg border p-5 space-y-3"
+                style={{ backgroundColor: t.cardBg, borderColor: t.border }}
               >
                 <span
                   className="font-mono text-[10px] tracking-[0.12em]"
@@ -498,8 +631,16 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
                 >
                   0{idx + 1}
                 </span>
-                <div className="text-base font-semibold text-ink-light">{topic}</div>
-                <p className="text-xs leading-relaxed text-muted-light">
+                <div
+                  className="text-base font-semibold"
+                  style={{ color: t.ink }}
+                >
+                  {topic}
+                </div>
+                <p
+                  className="text-xs leading-relaxed"
+                  style={{ color: t.muted }}
+                >
                   {locale === "tr"
                     ? `${blueprint.brandName} için net başlık, kısa açıklama ve doğrudan iletişim bağlantısı içeren düzenli bölüm.`
                     : `Clear heading, concise copy, and direct inquiry link organized cleanly for ${blueprint.brandName}.`}
@@ -511,12 +652,18 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
 
         {/* 3. High-Contrast Direct Contact Band */}
         <div
-          className={`bg-obsidian text-ink-dark ${
-            compact ? "p-6 space-y-4" : "p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
+          className={`transition-colors duration-300 ${
+            compact
+              ? "p-6 space-y-4"
+              : "p-8 sm:p-12 flex flex-col sm:flex-row sm:items-center justify-between gap-6"
           }`}
+          style={{ backgroundColor: t.contactBg, color: t.contactInk }}
         >
           <div className="space-y-2 max-w-md">
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-mint-dark">
+            <div
+              className="font-mono text-[10px] uppercase tracking-[0.14em]"
+              style={{ color: theme === "boutique" ? "#D6B08E" : "#2FE59B" }}
+            >
               {extracted.domain}
             </div>
             <h4 className="font-serif text-2xl sm:text-3xl leading-tight">
@@ -525,14 +672,20 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
           </div>
           <div className="flex flex-wrap items-center gap-2.5">
             <span
-              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-md text-xs font-semibold text-white"
-              style={{ backgroundColor: accent }}
+              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-md text-xs font-semibold"
+              style={{ backgroundColor: accent, color: t.ctaText }}
             >
               <MessageCircle className="w-4 h-4" />
               {blueprint.primaryCta[locale]}
             </span>
-            <span className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-md border border-obsidian-line text-xs font-medium text-ink-dark">
-              <Mail className="w-3.5 h-3.5 text-mint-dark" />
+            <span
+              className="inline-flex items-center gap-2 min-h-[42px] px-4 rounded-md border text-xs font-medium"
+              style={{ borderColor: "rgba(255,255,255,0.18)", color: t.contactInk }}
+            >
+              <Mail
+                className="w-3.5 h-3.5"
+                style={{ color: theme === "boutique" ? "#D6B08E" : "#2FE59B" }}
+              />
               {locale === "tr" ? "E-posta" : "Email"}
             </span>
           </div>
@@ -540,9 +693,10 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
 
         {/* 4. Clean Brand Footer */}
         <div
-          className={`bg-[#060A0C] text-muted-dark flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] pb-14 ${
+          className={`flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] pb-14 ${
             compact ? "px-5 py-4" : "px-8 sm:px-12 py-5"
           }`}
+          style={{ backgroundColor: t.footerBg, color: t.footerInk }}
         >
           <span>© {blueprint.brandName}</span>
           <span>{blueprint.navItems.slice(0, 4).join(" · ")}</span>
@@ -671,6 +825,48 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
 
       {/* Full-Width Scrollable Cinema Showcase Stage */}
       <div className="rounded-xl border border-hairline bg-surface overflow-hidden shadow-[0_8px_28px_rgba(9,14,17,0.05)] print-surface">
+        {/* 3 Luxury Aesthetic Theme Switcher */}
+        {mode !== "before" && (
+          <div className="no-print px-5 sm:px-8 py-3 border-b border-hairline bg-surface flex flex-wrap items-center justify-between gap-3">
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-light">
+              {dict.report.themes.label}
+            </span>
+            <div
+              role="group"
+              aria-label="Luxury redesign theme"
+              className="flex flex-wrap items-center gap-2"
+            >
+              {(
+                [
+                  { id: "editorial", label: dict.report.themes.editorial },
+                  { id: "obsidian", label: dict.report.themes.obsidian },
+                  { id: "boutique", label: dict.report.themes.boutique },
+                ] as const
+              ).map((item) => {
+                const active = theme === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTheme(item.id)}
+                    className={`inline-flex items-center gap-2 min-h-[34px] px-3 rounded-md border font-mono text-[11px] transition-colors cursor-pointer ${
+                      active
+                        ? "bg-obsidian text-ink-dark border-obsidian"
+                        : "bg-daylight text-muted-light border-hairline hover:border-hairline-strong hover:text-ink-light"
+                    }`}
+                  >
+                    <span
+                      className="w-2.5 h-2.5 rounded-full border border-black/20"
+                      style={{ backgroundColor: themes[item.id].swatch }}
+                    />
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         <div className="p-4 sm:p-8 lg:p-10 bg-daylight daylight-grid flex justify-center">
           {mode === "compare" ? (
             <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">

@@ -32,18 +32,19 @@
 - `chore/verification-docs-ci` — Live verification fixes, README, GitHub Actions CI & final tracker (`0688de2`)
 - `feat/report-chapter-flow-plain-copy` — Restructured `/report/[id]` into 3 spacious sequential chapters + plain client-friendly TR/EN findings (`65b5252`)
 - `feat/motion-transitions-scrollable-preview` — Added 4 distinct transitions (`xray-shutter`, `slide-curtain`, `aperture-home`, `EN↔TR` circular wave ripple) + scrollable full-page Desktop/Mobile/Compare Before & After previews (`6b95bc1`)
-- `chore/update-contact-config` — Configured real WhatsApp (`+90 551 134 84 73`) and Gmail (`Mucahit7288@gmail.com`) in `src/config/site.ts`; prepared gitignored `.env.local` for Gemini & PageSpeed keys
+- `chore/update-contact-config` — Configured real WhatsApp (`+90 551 134 84 73`) and Gmail (`Mucahit7288@gmail.com`) in `src/config/site.ts`; prepared gitignored `.env.local` (`88aa770`)
+- `feat/client-view-og-luxury-themes` — Added Client View (`?view=client`) vs. Sales Mode separation (`ClientCtaBand`), dynamic `1200×630` WhatsApp/LinkedIn OG PNG (`/report/[id]/opengraph-image`), and 3 Luxury Themes (`Aydınlık Editoryal`, `Koyu Lüks`, `Sıcak Butik`)
 
 ## Verification Results
 
+- `.env.local` verified (`GEMINI_API_KEY` len=53, `PAGESPEED_API_KEY` len=39, `NEXT_PUBLIC_SITE_URL` set — strictly gitignored, never committed).
 - `npx.cmd tsc --noEmit` → **0 errors**
-- `npm.cmd test` → **3/3 files, 12/12 tests passed**
-- `npm.cmd run build` → **clean production build** (`/` 8.66 kB chunk, `/report/[id]` 15.3 kB chunk)
-- **Live Browser — Motion & Scrollable Preview Verification (`1440×900` & `390×844`):**
-  - `0` console errors, `0px` page horizontal overflow across Desktop & Mobile.
-  - Verified `EN ↔ TR` circular wave ripple + `lang-wave-active` cleanup (added `skipTransition()` guard for rapid back-to-back clicks).
-  - Verified `slide-curtain` (`Örnek Rapor` → `/report/sample-clinic`), `xray-shutter` (`Yeni Tarama` → `/`), and `aperture-home` (`SiteXray` logo → `/` & same-page pulse) all settle cleanly with `0` stuck overlays.
-  - Verified scrollable `Yeni Tasarım`, `Mevcut Durum`, `Mobil` phone frame (`9:41`/`5G`), and `Yan Yana` compare views (`scrollHint` fades on scroll, lower sections & dark contact band reveal cleanly; mobile desktop-mode 3-col grid fixed to `grid-cols-1 md:grid-cols-3`).
+- `npm.cmd test` → **3/3 files, 12/12 tests passed** (includes `?view=client&lang=` outreach URL assertions)
+- `npm.cmd run build` → **clean production build** (`/` 8.72 kB, `/report/[id]` 17.2 kB, `/report/[id]/opengraph-image` 131 B)
+- **Dynamic OG PNG (`GET /report/sample-clinic/opengraph-image`):** `HTTP 200`, `image/png`, `69,868` bytes, valid PNG magic `89504e47`.
+- **Live Browser — Client View & Luxury Themes (`1440×900` & `390×844`):**
+  - `0` console errors, `0px` horizontal overflow across Desktop & Mobile.
+  - Verified `Satış Modu` / `Müşteri Görünümü` toggle, outreach draft client URL (`?view=client&lang=tr`), locked Client View hiding all agency controls & showing `ClientCtaBand` (`wa.me/905511348473`, `mailto:Mucahit7288@gmail.com`), and all 3 luxury themes (`Aydınlık Editoryal`, `Koyu Lüks`, `Sıcak Butik`) — **PASS**.
 
 ## Issues Caught & Fixed
 

@@ -113,9 +113,14 @@ describe("scorer & outreach", () => {
 
     expect(drafts.en.whatsapp).toContain("weak.example");
     expect(drafts.en.whatsapp).toContain(`${weak.overallScore}/100`);
-    expect(drafts.en.whatsapp).toContain("https://sitexray.dev/report/weak-123");
+    expect(drafts.en.whatsapp).toContain(
+      "https://sitexray.dev/report/weak-123?view=client&lang=en"
+    );
     expect(drafts.en.emailSubject).toContain("weak.example");
     expect(drafts.tr.whatsapp).toContain("weak.example");
+    expect(drafts.tr.whatsapp).toContain(
+      "https://sitexray.dev/report/weak-123?view=client&lang=tr"
+    );
     expect(drafts.tr.emailBody).toContain("Alex");
   });
 
