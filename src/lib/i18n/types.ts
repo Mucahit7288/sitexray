@@ -153,6 +153,11 @@ export interface Dictionary {
     afterChecklistTitle: string;
     afterGroundNote: string;
     afterNoFakeNote: string;
+    scrollHint: string;
+    beforeSectionsTitle: string;
+    beforeContactTitle: string;
+    afterSectionsTitle: string;
+    afterContactTitle: string;
     outreachEyebrow: string;
     outreachTitleStart: string;
     outreachTitleItalic: string;

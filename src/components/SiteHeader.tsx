@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { Menu, ScanLine, X } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { TactileButton } from "@/components/motion/TactileButton";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { smoothScrollToId } from "@/lib/smooth-scroll";
 
 interface SiteHeaderProps {
@@ -20,6 +20,17 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
     e.preventDefault();
     setMenuOpen(false);
     smoothScrollToId(id, 76);
+  };
+
+  const handleLangClick = (
+    e: React.MouseEvent<HTMLButtonElement>,
+    next: "en" | "tr"
+  ) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setLocale(next, {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height / 2,
+    });
   };
 
   return (
@@ -39,8 +50,9 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
 
       {/* Main sticky nav */}
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <Link
+        <TransitionLink
           href="/"
+          variant="aperture-home"
           className="inline-flex items-center gap-2.5 min-h-[44px] text-ink-dark group shrink-0"
         >
           <span className="inline-flex items-center justify-center w-8 h-8 rounded border border-obsidian-line bg-obsidian-surface text-mint-dark group-hover:border-mint-dark/60 transition-colors">
@@ -49,7 +61,7 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
           <span className="font-semibold tracking-[-0.02em] text-base">
             Site<span className="text-mint-dark">Xray</span>
           </span>
-        </Link>
+        </TransitionLink>
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-6 text-sm text-muted-dark">
@@ -71,19 +83,21 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
               </a>
             </>
           ) : (
-            <Link
+            <TransitionLink
               href="/"
+              variant="xray-shutter"
               className="hover:text-ink-dark transition-colors min-h-[44px] inline-flex items-center"
             >
               {dict.common.backToScanner}
-            </Link>
+            </TransitionLink>
           )}
-          <Link
+          <TransitionLink
             href="/report/sample-clinic"
+            variant="slide-curtain"
             className="hover:text-ink-dark transition-colors min-h-[44px] inline-flex items-center"
           >
             {dict.common.sampleReport}
-          </Link>
+          </TransitionLink>
         </nav>
 
         {/* Right Controls */}
@@ -96,7 +110,7 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
           >
             <button
               type="button"
-              onClick={() => setLocale("en")}
+              onClick={(e) => handleLangClick(e, "en")}
               className={`min-h-[34px] min-w-[38px] px-2 rounded transition-colors cursor-pointer ${
                 locale === "en"
                   ? "bg-mint-dark text-obsidian font-semibold"
@@ -107,7 +121,7 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
             </button>
             <button
               type="button"
-              onClick={() => setLocale("tr")}
+              onClick={(e) => handleLangClick(e, "tr")}
               className={`min-h-[34px] min-w-[38px] px-2 rounded transition-colors cursor-pointer ${
                 locale === "tr"
                   ? "bg-mint-dark text-obsidian font-semibold"
@@ -121,6 +135,7 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
           <div className="hidden sm:block">
             <TactileButton
               href={isLanding ? "/report/sample-clinic" : "/"}
+              transitionVariant={isLanding ? "slide-curtain" : "xray-shutter"}
               variant="mint"
               className="px-3.5 py-1.5 text-xs"
             >
@@ -160,21 +175,23 @@ export function SiteHeader({ isLanding = false }: SiteHeaderProps) {
               </a>
             </>
           ) : (
-            <Link
+            <TransitionLink
               href="/"
+              variant="xray-shutter"
               onClick={() => setMenuOpen(false)}
               className="flex items-center min-h-[44px] px-2 text-sm text-ink-dark border-b border-obsidian-line/60"
             >
               {dict.common.backToScanner}
-            </Link>
+            </TransitionLink>
           )}
-          <Link
+          <TransitionLink
             href="/report/sample-clinic"
+            variant="slide-curtain"
             onClick={() => setMenuOpen(false)}
             className="flex items-center min-h-[44px] px-2 text-sm text-mint-dark font-medium"
           >
             {dict.common.sampleReport}
-          </Link>
+          </TransitionLink>
         </div>
       )}
     </header>

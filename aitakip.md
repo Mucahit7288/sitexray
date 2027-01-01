@@ -30,18 +30,19 @@
 - `feat/landing-and-motion` — Style 02 landing scanner & Arayüz Skilli motion system (`cf57a43`)
 - `feat/diagnostic-report-workspace` — `/report/[id]` workspace, Before/After preview, EN/TR outreach generator (`4aab5ff`)
 - `chore/verification-docs-ci` — Live verification fixes, README, GitHub Actions CI & final tracker (`0688de2`)
-- `feat/report-chapter-flow-plain-copy` — Restructured `/report/[id]` into 3 spacious sequential chapters (Analysis → Large Before/After Showcase → WhatsApp & Email Pitch) + plain client-friendly TR/EN findings with collapsible technical proofs
+- `feat/report-chapter-flow-plain-copy` — Restructured `/report/[id]` into 3 spacious sequential chapters + plain client-friendly TR/EN findings (`65b5252`)
+- `feat/motion-transitions-scrollable-preview` — Added 4 distinct transitions (`xray-shutter`, `slide-curtain`, `aperture-home`, `EN↔TR` circular wave ripple) + scrollable full-page Desktop/Mobile/Compare Before & After previews
 
 ## Verification Results
 
 - `npx.cmd tsc --noEmit` → **0 errors**
-- `npm.cmd test` → **3/3 files, 12/12 tests passed** (`url-safety`, `html-extractor`, `scorer` including plain-language finding check)
-- `npm.cmd run build` → **clean production build** (`/` 47.5 kB, `/report/[id]` 13.2 kB)
-- **Live Browser — Desktop (`1440×900`, TR Mode):**
-  - `0` console errors, `0px` horizontal overflow (`1424.8px` / `1440px`)
-  - 3-chapter sequential flow verified: 4-col score strip (`Açılış Hızı`, `Mobil Deneyim`, `Müşteri Dönüşümü`, `Google & Güven`), 2-col plain Turkish findings grid (0 raw `<h1>`/`TTFB` jargon by default) + collapsible `Teknik kanıtı göster` & `Teknik Sunucu & DOM Verileri (Geliştiriciler için)` drawer, full-width `Yeni Tasarım` / `Mevcut Durum` / `Yan Yana` showcase, and `WhatsApp Metnini Kopyala` confirmed — **PASS**.
-- **Live Browser — Mobile (`390×844`, TR Mode):**
-  - `0px` horizontal overflow (`375.2px` / `390px`), clean vertical stacking of Chapter 01, Chapter 02, and Chapter 03 — **PASS**.
+- `npm.cmd test` → **3/3 files, 12/12 tests passed**
+- `npm.cmd run build` → **clean production build** (`/` 8.66 kB chunk, `/report/[id]` 15.3 kB chunk)
+- **Live Browser — Motion & Scrollable Preview Verification (`1440×900` & `390×844`):**
+  - `0` console errors, `0px` page horizontal overflow across Desktop & Mobile.
+  - Verified `EN ↔ TR` circular wave ripple + `lang-wave-active` cleanup (added `skipTransition()` guard for rapid back-to-back clicks).
+  - Verified `slide-curtain` (`Örnek Rapor` → `/report/sample-clinic`), `xray-shutter` (`Yeni Tarama` → `/`), and `aperture-home` (`SiteXray` logo → `/` & same-page pulse) all settle cleanly with `0` stuck overlays.
+  - Verified scrollable `Yeni Tasarım`, `Mevcut Durum`, `Mobil` phone frame (`9:41`/`5G`), and `Yan Yana` compare views (`scrollHint` fades on scroll, lower sections & dark contact band reveal cleanly; mobile desktop-mode 3-col grid fixed to `grid-cols-1 md:grid-cols-3`).
 
 ## Issues Caught & Fixed
 

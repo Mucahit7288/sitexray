@@ -3,6 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import {
+  TransitionLink,
+  type TransitionVariant,
+} from "@/components/motion/TransitionProvider";
 
 type Variant = "mint" | "obsidian" | "ghostDark" | "ghostLight" | "white";
 
@@ -16,11 +20,15 @@ interface BaseProps {
 type ButtonProps = BaseProps &
   React.ButtonHTMLAttributes<HTMLButtonElement> & {
     href?: undefined;
+    transitionVariant?: undefined;
+    transitionLabel?: undefined;
   };
 
 type LinkProps = BaseProps & {
   href: string;
   external?: boolean;
+  transitionVariant?: TransitionVariant;
+  transitionLabel?: string;
   onClick?: React.MouseEventHandler<HTMLAnchorElement>;
 };
 
@@ -78,7 +86,7 @@ export function TactileButton({
   );
 
   if ("href" in rest && rest.href) {
-    const { href, external, onClick } = rest;
+    const { href, external, onClick, transitionVariant, transitionLabel } = rest;
     if (external) {
       return (
         <a
@@ -90,6 +98,19 @@ export function TactileButton({
         >
           {content}
         </a>
+      );
+    }
+    if (transitionVariant) {
+      return (
+        <TransitionLink
+          href={href}
+          variant={transitionVariant}
+          label={transitionLabel}
+          onClick={onClick}
+          className={shared}
+        >
+          {content}
+        </TransitionLink>
       );
     }
     return (
