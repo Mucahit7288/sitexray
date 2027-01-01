@@ -50,8 +50,9 @@ export const siteConfig = {
     fetchTimeoutMs: 7_500,
     maxHtmlBytes: 1_500_000,
     maxRedirects: 3,
-    pageSpeedTimeoutMs: 9_000,
-    aiTimeoutMs: 9_000,
+    pageSpeedTimeoutMs: 18_000,
+    screenshotTimeoutMs: 10_000,
+    aiTimeoutMs: 12_000,
     geminiModel: "gemini-3.5-flash-lite",
   },
 } as const;

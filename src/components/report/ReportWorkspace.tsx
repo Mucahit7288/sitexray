@@ -239,6 +239,11 @@ export function ReportWorkspace({
                     ? dict.report.provenance.aiLive
                     : dict.report.provenance.aiFallback}
                 </span>
+                {report.sectorLabel && (
+                  <span className="px-2 py-0.5 rounded border border-mint-dark/30 bg-mint-dark/10 text-mint-dark">
+                    {report.sectorLabel[locale]}
+                  </span>
+                )}
                 <span className="text-muted-dark">
                   {dict.report.scannedAt}: {formattedDate}
                 </span>
@@ -293,10 +298,7 @@ export function ReportWorkspace({
 
         {/* CHAPTER 02: LARGE FULL-WIDTH BEFORE & AFTER HERO SHOWCASE + 3 LUXURY THEMES */}
         <div className="border-t border-hairline pt-12 lg:pt-16">
-          <HeroPreviewPanel
-            extracted={report.extracted}
-            blueprint={report.teardown.heroBlueprint}
-          />
+          <HeroPreviewPanel report={report} />
         </div>
 
         {/* CHAPTER 03: CLIENT CLOSING CTA (in Client View) OR AGENCY SALES PITCH (in Sales Mode) */}

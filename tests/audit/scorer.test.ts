@@ -48,6 +48,9 @@ const strongSite: ExtractedSiteData = {
   heroSnippet: "Fast web engineering focused on qualified leads.",
   brandName: "Strong Studio",
   accentColorHex: "#0B7A4B",
+  logoUrl: "",
+  galleryImages: [],
+  isLikelySpaShell: false,
   serverHeaders: { "content-encoding": "br" },
   domEvidenceSnippets: [],
 };
@@ -77,6 +80,9 @@ const weakSite: ExtractedSiteData = {
   hasPhoneLink: false,
   hasWhatsAppLink: false,
   brandName: "Weak Site",
+  logoUrl: "",
+  galleryImages: [],
+  isLikelySpaShell: false,
 };
 
 describe("scorer & outreach", () => {

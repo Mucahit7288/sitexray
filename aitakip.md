@@ -35,7 +35,8 @@
 - `chore/update-contact-config` — Configured real WhatsApp (`+90 551 134 84 73`) and Gmail (`Mucahit7288@gmail.com`) in `src/config/site.ts`; prepared gitignored `.env.local` (`88aa770`)
 - `feat/client-view-og-luxury-themes` — Added Client View (`?view=client`), dynamic `1200×630` OG PNG, and 3 Luxury Themes (`72c0d38`)
 - `feat/vercel-persistent-storage` — Added pluggable Upstash Redis / Vercel KV + Supabase Postgres adapters, `vercel.json`, `metadataBase`, and `GET /api/health` (`fbc283a`)
-- `fix/scan-speed-timeouts` — Switched Gemini from `gemini-helium` (`33.8s–41.4s` latency causing Vercel `504`) to `gemini-3.5-flash-lite` (`830ms`), added hard `9s` `Promise.race` timeout, ran PageSpeed + Gemini in parallel, raised `maxDuration = 60`, and hardened non-JSON error handling in `ScannerHero.tsx`
+- `fix/scan-speed-timeouts` — Switched Gemini to `gemini-3.5-flash-lite` (`830ms`), added parallel execution & hard timeouts (`18a9b24`)
+- `feat/sector-aware-photo-redesign` — Added sector-aware rubric (`sector.ts` eliminating irrelevant WhatsApp warnings & SPA false positives), real logo + photo extraction (`html-extractor.ts`), live Desktop/Mobile screenshot capture (`screenshot.ts` + PageSpeed `final-screenshot`), brand-voice Gemini prompt + `sectionCards`, and Awwwards photo-led Full-Bleed / Split Hero + unequal Bento Grid previews
 
 ## Verification Results
 
