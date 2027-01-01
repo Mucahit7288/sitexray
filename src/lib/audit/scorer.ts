@@ -34,8 +34,9 @@ export function scoreAudit(
 ): ScoreResult {
   const findings: AuditFinding[] = [];
   const htmlKb = Number((extracted.htmlBytes / 1024).toFixed(1));
+  const loadSec = (extracted.responseTimeMs / 1000).toFixed(1);
 
-  // 1. PERFORMANCE (25%)
+  // 1. LOADING SPEED (25%)
   let perf = pageSpeed.source === "live" ? pageSpeed.performanceScore : 94;
   if (pageSpeed.source === "fallback") {
     if (extracted.responseTimeMs > 1200) {
@@ -59,17 +60,17 @@ export function scoreAudit(
       severity: extracted.responseTimeMs > 1200 ? "critical" : "high",
       effort: "1d",
       title: {
-        en: `Slow server response time (${extracted.responseTimeMs}ms TTFB)`,
-        tr: `Yavaş sunucu yanıt süresi (${extracted.responseTimeMs}ms TTFB)`,
+        en: "Your site loads slowly on mobile, causing visitors to leave early",
+        tr: "Site telefonda geç açılıyor, ziyaretçiler beklemeden çıkıyor",
       },
-      domEvidence: `HTTP ${extracted.statusCode} · TTFB=${extracted.responseTimeMs}ms · encoding=${extracted.serverHeaders["content-encoding"] || "none"}`,
+      domEvidence: `HTTP ${extracted.statusCode} · TTFB=${extracted.responseTimeMs}ms · html=${htmlKb}KB · encoding=${extracted.serverHeaders["content-encoding"] || "none"}`,
       impact: {
-        en: "Every extra 500ms before first paint increases mobile bounce rates before visitors ever read your offer.",
-        tr: "İlk görüntüden önceki her fazladan 500ms, ziyaretçiler teklifinizi okumadan mobil çıkış oranını artırır.",
+        en: `It takes around ${loadSec}s just to start responding. Most mobile visitors leave before reading your offer if a page feels sluggish.`,
+        tr: `Sayfa yanıt vermeye başlamak için bile yaklaşık ${loadSec} saniye bekliyor. Telefondan gelen ziyaretçiler yavaş açılan sitelerden hemen çıkabiliyor.`,
       },
       fix: {
-        en: "Enable edge/page caching, Brotli/Gzip compression, and optimize slow backend queries on the landing route.",
-        tr: "Ana sayfada önbellekleme (edge/page cache) ve Brotli/Gzip sıkıştırmasını açıp yavaş sunucu sorgularını optimize edin.",
+        en: "Turn on page caching, compress page files, and speed up slow server responses on the homepage.",
+        tr: "Ana sayfada önbellekleme ve dosya sıkıştırmasını açarak sunucu yanıtını hızlandırın.",
       },
     });
   }
@@ -81,22 +82,22 @@ export function scoreAudit(
       severity: "high",
       effort: "1h",
       title: {
-        en: `Heavy script footprint (${extracted.scriptsCount} script tags)`,
-        tr: `Yüksek script yükü (${extracted.scriptsCount} script etiketi)`,
+        en: "Too many background plugins are slowing down your pages",
+        tr: "Arka planda çalışan fazla eklenti siteyi ağırlaştırıyor",
       },
       domEvidence: `<script> count=${extracted.scriptsCount} · <link rel="stylesheet"> count=${extracted.stylesheetsCount} · html=${htmlKb}KB`,
       impact: {
-        en: "Excess JavaScript delays tap responsiveness on mid-range phones and hurts Core Web Vitals.",
-        tr: "Fazla JavaScript orta segment telefonlarda dokunma tepkisini geciktirir ve Core Web Vitals skorunu düşürür.",
+        en: `Your page loads ${extracted.scriptsCount} separate add-ons before settling, which makes buttons feel delayed on everyday phones.`,
+        tr: `Sayfanız açılırken arka planda ${extracted.scriptsCount} ayrı kod/eklenti yükleniyor; bu da özellikle telefonlarda ekranı yavaşlatıyor.`,
       },
       fix: {
-        en: "Audit third-party widgets, defer non-critical scripts, and remove unused trackers.",
-        tr: "Üçüncü parti eklentileri temizleyin, kritik olmayan scriptlere defer ekleyin ve gereksiz izleyicileri kaldırın.",
+        en: "Remove unused widgets and delay non-essential add-ons until after the main screen appears.",
+        tr: "Kullanılmayan eklentileri kaldırın ve acil olmayan araçların ana ekran açıldıktan sonra yüklenmesini sağlayın.",
       },
     });
   }
 
-  // 2. MOBILE UX (25%)
+  // 2. MOBILE EXPERIENCE (25%)
   let mobile = 95;
   if (!extracted.viewportMeta) {
     mobile -= 35;
@@ -106,17 +107,17 @@ export function scoreAudit(
       severity: "critical",
       effort: "15m",
       title: {
-        en: "Missing responsive viewport meta tag",
-        tr: "Eksik responsive viewport meta etiketi",
+        en: "The site doesn't scale for phones — text and buttons look tiny",
+        tr: "Site cep telefonuna göre ölçeklenmiyor, yazılar çok küçük görünüyor",
       },
       domEvidence: `<meta name="viewport"> -> NOT FOUND`,
       impact: {
-        en: "Mobile browsers zoom out to a desktop width, making text unreadable and buttons impossible to tap.",
-        tr: "Mobil tarayıcılar siteyi masaüstü genişliğinde küçülterek açar; yazılar okunmaz ve butonlara dokunmak zorlaşır.",
+        en: "Phones open your page zoomed out like a desktop screen, forcing visitors to pinch and zoom just to read or tap.",
+        tr: "Telefonlar sitenizi bilgisayar ekranı gibi küçülterek açıyor; müşteriler okuyabilmek için sürekli yakınlaştırmak zorunda kalıyor.",
       },
       fix: {
-        en: 'Add <meta name="viewport" content="width=device-width, initial-scale=1"> to <head> and verify 390px layout.',
-        tr: '<head> içine <meta name="viewport" content="width=device-width, initial-scale=1"> ekleyip 390px görünümü doğrulayın.',
+        en: "Enable mobile-friendly screen scaling and test how the homepage reads on a standard phone width.",
+        tr: "Mobil uyumlu ekran ayarını ekleyip ana sayfanın telefon genişliğinde rahat okunduğunu doğrulayın.",
       },
     });
   }
@@ -130,17 +131,17 @@ export function scoreAudit(
       severity: missingRatio > 0.5 ? "high" : "quick-win",
       effort: "15m",
       title: {
-        en: `${extracted.imagesMissingAlt} of ${extracted.imagesTotal} images missing alt text`,
-        tr: `${extracted.imagesTotal} görselin ${extracted.imagesMissingAlt} tanesinde alt metni eksik`,
+        en: `${extracted.imagesMissingAlt} of your ${extracted.imagesTotal} photos are invisible to Google search`,
+        tr: `${extracted.imagesTotal} fotoğrafınızın ${extracted.imagesMissingAlt} tanesi Google aramalarında tanımlı değil`,
       },
       domEvidence: `<img> total=${extracted.imagesTotal} · missing_alt=${extracted.imagesMissingAlt} (${Math.round(missingRatio * 100)}%)`,
       impact: {
-        en: "Hurts accessibility, image SEO, and mobile context when photos load slowly on cellular networks.",
-        tr: "Erişilebilirliği, görsel SEO'yu ve mobil şebekede geç yüklenen fotoğrafların anlaşılabilirliğini zayıflatır.",
+        en: "Search engines and slow-loading phones can't understand what those photos show, costing you free local visibility.",
+        tr: "Google ve yavaş bağlantılı telefonlar bu fotoğrafların ne gösterdiğini anlayamıyor; ücretsiz yerel görünürlük kaçıyor.",
       },
       fix: {
-        en: "Add concise descriptive alt attributes to meaningful images and empty alt=\"\" only on decorative icons.",
-        tr: "Anlamlı görsellere kısa açıklayıcı alt metinleri ekleyin; yalnızca dekoratif ikonlarda alt=\"\" kullanın.",
+        en: "Add short, plain descriptions to your photos (for example, your clinic interior, team, or main service).",
+        tr: "Önemli fotoğraflarınıza kısa açıklamalar ekleyin (ör. klinik ortamı, ekip, oda veya hizmet adı).",
       },
     });
   }
@@ -153,22 +154,22 @@ export function scoreAudit(
       severity: "quick-win",
       effort: "15m",
       title: {
-        en: "Missing <html lang> attribute",
-        tr: "Eksik <html lang> dil niteliği",
+        en: "Browsers can't automatically detect your website's language",
+        tr: "Tarayıcılar sitenizin dilini otomatik algılayamıyor",
       },
       domEvidence: `<html> -> lang attribute missing`,
       impact: {
-        en: "Screen readers and mobile translation prompts cannot detect the page language reliably.",
-        tr: "Ekran okuyucular ve mobil tarayıcı çeviri araçları sayfa dilini doğru algılayamaz.",
+        en: "Foreign visitors and accessibility tools may miss helpful automatic translation prompts.",
+        tr: "Yabancı ziyaretçiler ve erişilebilirlik araçları otomatik çeviri önerilerini doğru çalıştıramayabilir.",
       },
       fix: {
-        en: 'Declare lang="en" or lang="tr" on the root <html> tag.',
-        tr: 'Kök <html> etiketine lang="tr" veya lang="en" ekleyin.',
+        en: "Set the page's main language properly (English or Turkish) in the site settings.",
+        tr: "Sayfanızın ana dil bilgisini (Türkçe veya İngilizce) site ayarlarında açıkça tanımlayın.",
       },
     });
   }
 
-  // 3. CONVERSION & CTA (30%)
+  // 3. LEAD CONVERSION (30%)
   let conversion = 95;
   if (extracted.h1s.length === 0) {
     conversion -= 28;
@@ -178,17 +179,17 @@ export function scoreAudit(
       severity: "critical",
       effort: "15m",
       title: {
-        en: "No primary <h1> headline above the fold",
-        tr: "İlk ekranda ana <h1> başlığı eksik",
+        en: "Visitors can't tell what you offer in the first 3 seconds",
+        tr: "Site açıldığında ne sunduğunuz ilk 3 saniyede anlaşılmıyor",
       },
       domEvidence: `<h1> count=0 · fallback <title>="${extracted.title || "empty"}"`,
       impact: {
-        en: "Visitors decide in seconds what you sell. Without a clear H1, both prospects and search engines miss your core promise.",
-        tr: "Ziyaretçiler ne sunduğunuza saniyeler içinde karar verir. Net H1 yoksa hem müşteriler hem arama motorları değer önerinizi kaçırır.",
+        en: "There is no strong opening headline on the first screen, so new visitors quickly lose interest or hit the back button.",
+        tr: "İlk ekranda dikkat çeken net bir ana başlık yok; yeni ziyaretçiler aradığı hizmeti burada bulup bulamayacağından emin olamıyor.",
       },
       fix: {
-        en: "Add one specific H1 naming your service, target customer, and primary outcome directly in the hero.",
-        tr: "Hero bölümüne hizmetinizi, hedef kitlenizi ve somut faydanızı anlatan tek bir güçlü H1 başlığı ekleyin.",
+        en: "Place one clear headline right at the top stating what you do, who you serve, and how customers benefit.",
+        tr: "Sayfanın en üstüne ne yaptığınızı, kime hizmet verdiğinizi ve müşteriye faydanızı anlatan tek ve net bir başlık ekleyin.",
       },
     });
   } else if (extracted.h1s.length > 1) {
@@ -203,17 +204,17 @@ export function scoreAudit(
       severity: "critical",
       effort: "15m",
       title: {
-        en: "No direct WhatsApp or tap-to-call link detected",
-        tr: "Doğrudan WhatsApp veya tek tıkla arama linki yok",
+        en: "Mobile visitors can't message on WhatsApp or call in one tap",
+        tr: "Telefondan giren müşteri tek tıkla WhatsApp'tan yazıp arayamıyor",
       },
       domEvidence: `tel:=${extracted.hasPhoneLink} · whatsapp=${extracted.hasWhatsAppLink} · mailto=${extracted.hasEmailLink}`,
       impact: {
-        en: "High-intent mobile prospects often bounce when they cannot message or call in one tap.",
-        tr: "Yüksek satın alma niyetli mobil ziyaretçiler tek dokunuşla mesaj atıp arayamadığında siteden çıkar.",
+        en: "Ready-to-buy customers on phones prefer messaging or calling immediately instead of hunting for a contact page.",
+        tr: "Telefondan gelen hazır müşteriler iletişim sayfası aramak veya uzun form doldurmak yerine tek dokunuşla ulaşmak istiyor.",
       },
       fix: {
-        en: "Add a prominent wa.me/ WhatsApp CTA and clickable tel: phone link in the header and hero.",
-        tr: "Üst menüye ve Hero alanına görünür bir wa.me/ WhatsApp butonu ile tıklanabilir tel: telefon linki ekleyin.",
+        en: "Add a visible WhatsApp chat button and a clickable phone number right at the top of the page.",
+        tr: "Üst alana ve açılış ekranına görünür bir WhatsApp butonu ile dokununca arayan telefon numarası ekleyin.",
       },
     });
   }
@@ -226,17 +227,17 @@ export function scoreAudit(
       severity: "high",
       effort: "1h",
       title: {
-        en: "No clear action-oriented CTA button or form",
-        tr: "Net bir aksiyon butonu (CTA) veya form bulunamadı",
+        en: "No clear button guides visitors to book or request a quote",
+        tr: "İlk ekranda müşteriyi randevu veya teklife yönlendiren net buton yok",
       },
       domEvidence: `cta_matches=0 · buttons=${extracted.buttonsCount} · forms=${extracted.formsCount}`,
       impact: {
-        en: "Passive pages leave ready-to-buy visitors without an obvious next step.",
-        tr: "Pasif sayfalar almaya hazır ziyaretçilere net bir sonraki adım sunmadığı için talep kaybeder.",
+        en: "Even interested visitors hesitate and leave when there is no obvious next step to take.",
+        tr: "Hizmetinizle ilgilenen ziyaretçiler bile ne yapacağını net göremediğinde kararsız kalıp siteden çıkıyor.",
       },
       fix: {
-        en: "Place one high-contrast primary CTA above the fold (e.g., Book Consultation, Get a Quote).",
-        tr: "İlk ekranda yüksek kontrastlı tek bir ana CTA yerleştirin (ör. Randevu Al, Ücretsiz Teklif Al).",
+        en: "Put one standout action button on the opening screen (such as Book Appointment or Get a Quote).",
+        tr: "Açılış ekranına göze çarpan tek bir ana aksiyon butonu ekleyin (ör. Randevu Al veya Teklif İste).",
       },
     });
   }
@@ -249,22 +250,22 @@ export function scoreAudit(
       severity: "quick-win",
       effort: "1h",
       title: {
-        en: `Thin visible page copy (${extracted.wordCount} words)`,
-        tr: `Yetersiz sayfa içeriği (${extracted.wordCount} kelime)`,
+        en: "Page copy is too short to build trust and answer buyer questions",
+        tr: "Sayfadaki açıklama metni müşteriyi ikna etmek için çok kısa",
       },
       domEvidence: `visible_words=${extracted.wordCount} · h2_count=${extracted.h2s.length}`,
       impact: {
-        en: "Short landing copy fails to answer buyer objections around process, location, and trust.",
-        tr: "Kısa içerik süreç, konum ve güvenle ilgili müşteri sorularını yanıtlamakta yetersiz kalır.",
+        en: "Visitors leave with unanswered questions about your process, services, and why they should choose you.",
+        tr: "Ziyaretçiler süreç, hizmet kapsamı ve sizi neden seçmeleri gerektiği konusunda yeterli bilgi bulamıyor.",
       },
       fix: {
-        en: "Add concise sections covering core services, how the process works, and direct contact details.",
-        tr: "Temel hizmetler, işleyiş adımları ve iletişim bilgilerini içeren kısa ve net bölümler ekleyin.",
+        en: "Add brief, scannable sections explaining your main services, how you work, and how to reach you.",
+        tr: "Temel hizmetlerinizi, nasıl çalıştığınızı ve iletişim bilgilerinizi anlatan kısa ve anlaşılır bölümler ekleyin.",
       },
     });
   }
 
-  // 4. SEO & TRUST (20%)
+  // 4. GOOGLE & TRUST (20%)
   let seo = 95;
   if (!extracted.hasHttps) {
     seo -= 35;
@@ -274,17 +275,17 @@ export function scoreAudit(
       severity: "critical",
       effort: "1h",
       title: {
-        en: "Site is not served over HTTPS",
-        tr: "Site HTTPS üzerinden sunulmuyor",
+        en: "Browsers show a 'Not Secure' warning to your visitors",
+        tr: "Tarayıcılar ziyaretçilerinize 'Güvenli Değil' uyarısı gösteriyor",
       },
       domEvidence: `final_url=${extracted.finalUrl}`,
       impact: {
-        en: "Browsers mark HTTP sites as 'Not Secure', destroying trust immediately and hurting search rankings.",
-        tr: "Tarayıcılar HTTP siteleri 'Güvenli Değil' diye işaretler; güveni ve arama sıralamasını anında zedeler.",
+        en: "People immediately distrust a site flagged as unsecure, and Google ranks it lower than protected competitors.",
+        tr: "Güvenli değil uyarısı müşteri güvenini ilk saniyede sarsar ve Google sıralamanızı aşağı çeker.",
       },
       fix: {
-        en: "Install a valid TLS/SSL certificate and permanently redirect all HTTP traffic to HTTPS (301).",
-        tr: "Geçerli bir SSL sertifikası kurup tüm HTTP trafiğini 301 ile HTTPS'e yönlendirin.",
+        en: "Activate a security certificate (SSL) so every visitor automatically opens the protected version of your site.",
+        tr: "SSL güvenlik sertifikasını aktif ederek tüm ziyaretçilerin güvenli bağlantıyla girmesini sağlayın.",
       },
     });
   }
@@ -297,17 +298,17 @@ export function scoreAudit(
       severity: "high",
       effort: "15m",
       title: {
-        en: "Missing or overly short <title> tag",
-        tr: "Eksik veya çok kısa <title> etiketi",
+        en: "Your main headline on Google search results is missing or vague",
+        tr: "Google arama sonuçlarında görünen başlığınız eksik veya belirsiz",
       },
       domEvidence: `<title>${extracted.title || "(empty)"}</title> (len=${extracted.title.length})`,
       impact: {
-        en: "The title tag is your primary Google search headline; weak titles reduce click-through rates.",
-        tr: "Title etiketi Google'daki ana başlığınızdır; zayıf başlıklar tıklanma oranını düşürür.",
+        en: "People searching for your service are less likely to click a vague or generic link name.",
+        tr: "Hizmetinizi arayan kişiler genel veya eksik görünen bir başlığa tıklamak yerine rakiplerinizi seçebiliyor.",
       },
       fix: {
-        en: "Write a 45–60 character title combining your brand, primary service, and city/region.",
-        tr: "Marka, ana hizmet ve şehir bilgisini içeren 45–60 karakterlik bir title yazın.",
+        en: "Write a clear search headline that includes your business name, core service, and city.",
+        tr: "İşletme adınızı, ana hizmetinizi ve şehrinizi içeren net bir arama başlığı yazın.",
       },
     });
   }
@@ -320,17 +321,17 @@ export function scoreAudit(
       severity: "quick-win",
       effort: "15m",
       title: {
-        en: "Missing meta description",
-        tr: "Meta açıklama (description) eksik",
+        en: "Google has no summary text to show under your link",
+        tr: "Google'da sitenizin altında görünen özet açıklama yok",
       },
       domEvidence: `<meta name="description"> -> NOT FOUND`,
       impact: {
-        en: "Search engines auto-generate unpredictable snippets instead of your persuasive pitch.",
-        tr: "Arama motorları sizin ikna edici özetiniz yerine rastgele metin parçaları gösterir.",
+        en: "Instead of a persuasive summary, Google picks random words from your page, lowering clicks.",
+        tr: "Sizin hazırladığınız ikna edici cümle yerine Google rastgele satırlar gösterir; tıklanma oranı düşer.",
       },
       fix: {
-        en: "Add a crisp 130–155 character meta description explaining who you help and why to click.",
-        tr: "Kime hizmet verdiğinizi ve neden tıklanması gerektiğini anlatan 130–155 karakterlik meta description ekleyin.",
+        en: "Add a short 2-sentence summary explaining who you help and why someone should visit.",
+        tr: "Kime hizmet verdiğinizi ve neden size ulaşmaları gerektiğini anlatan 1–2 cümlelik özet ekleyin.",
       },
     });
   }
@@ -343,17 +344,17 @@ export function scoreAudit(
       severity: "quick-win",
       effort: "1h",
       title: {
-        en: "No Schema.org structured data (JSON-LD)",
-        tr: "Schema.org yapısal verisi (JSON-LD) yok",
+        en: "Google can't automatically read your business address, hours & services",
+        tr: "Google işletme bilgilerinizi (konum, saat, hizmet) otomatik okuyamıyor",
       },
       domEvidence: `script[type="application/ld+json"] count=0`,
       impact: {
-        en: "Misses rich search signals for LocalBusiness, service details, and contact info.",
-        tr: "LocalBusiness, hizmet ve iletişim bilgilerine yönelik zengin arama sinyallerini kaçırır.",
+        en: "Missing structured business info makes it harder to stand out in local search results.",
+        tr: "Yerel arama sonuçlarında işletme detaylarınızın doğru ve zengin görünmesi zorlaşır.",
       },
       fix: {
-        en: "Embed a clean LocalBusiness or Organization JSON-LD block inside <head>.",
-        tr: "<head> içine temiz bir LocalBusiness veya Organization JSON-LD bloğu ekleyin.",
+        en: "Add a verified business profile block with your name, address, phone number, and opening hours.",
+        tr: "Sitenizin altyapısına işletme adı, adres, telefon ve çalışma saatlerini içeren tanıtım bilgisini ekleyin.",
       },
     });
   }
@@ -366,17 +367,17 @@ export function scoreAudit(
       severity: "quick-win",
       effort: "15m",
       title: {
-        en: "Missing Open Graph share image (og:image)",
-        tr: "Paylaşım görseli (og:image) eksik",
+        en: "Sharing your link on WhatsApp shows a blank box instead of a cover photo",
+        tr: "Linkiniz WhatsApp'ta paylaşıldığında kapak fotoğrafı görünmüyor",
       },
       domEvidence: `<meta property="og:image"> -> NOT FOUND`,
       impact: {
-        en: "Links shared on WhatsApp and LinkedIn show blank previews instead of a credible branded card.",
-        tr: "WhatsApp ve LinkedIn paylaşımları markalı kart yerine boş önizleme olarak görünür.",
+        en: "Customers forwarding your link to family or colleagues see a plain URL instead of a trustworthy branded card.",
+        tr: "Müşterileriniz sitenizi tanıdıklarına gönderdiğinde şık bir kapak kartı yerine sadece düz link görünür.",
       },
       fix: {
-        en: "Add a 1200×630 branded Open Graph image tag.",
-        tr: "1200×630 boyutunda markalı bir og:image etiketi tanımlayın.",
+        en: "Set a crisp wide photo of your business or service as your default link preview image.",
+        tr: "İşletmenizi veya hizmetinizi yansıtan net bir yatay fotoğrafı varsayılan paylaşım görseli olarak ayarlayın.",
       },
     });
   }
@@ -397,8 +398,8 @@ export function scoreAudit(
       score: perfScore,
       status: statusFromScore(perfScore),
       metricSummary: {
-        en: `${extracted.responseTimeMs}ms TTFB · ${htmlKb} KB`,
-        tr: `${extracted.responseTimeMs}ms TTFB · ${htmlKb} KB`,
+        en: `Opens in ~${loadSec}s · ${htmlKb} KB`,
+        tr: `Yanıt ~${loadSec} sn · ${htmlKb} KB`,
       },
     },
     {
@@ -407,8 +408,8 @@ export function scoreAudit(
       score: mobileScore,
       status: statusFromScore(mobileScore),
       metricSummary: {
-        en: `${extracted.viewportMeta ? "Viewport OK" : "No viewport"} · ${extracted.imagesMissingAlt} missing alt`,
-        tr: `${extracted.viewportMeta ? "Viewport var" : "Viewport yok"} · ${extracted.imagesMissingAlt} eksik alt`,
+        en: `${extracted.viewportMeta ? "Phone-sized" : "Not phone-sized"} · ${extracted.imagesMissingAlt} unlabeled photos`,
+        tr: `${extracted.viewportMeta ? "Mobil uyumlu" : "Mobil uyumsuz"} · ${extracted.imagesMissingAlt} tanımsız foto`,
       },
     },
     {
@@ -417,8 +418,8 @@ export function scoreAudit(
       score: convScore,
       status: statusFromScore(convScore),
       metricSummary: {
-        en: `${extracted.h1s.length} H1 · ${extracted.hasWhatsAppLink ? "WA OK" : "No WA"} · ${extracted.ctaTexts.length} CTA`,
-        tr: `${extracted.h1s.length} H1 · ${extracted.hasWhatsAppLink ? "WA var" : "WA yok"} · ${extracted.ctaTexts.length} CTA`,
+        en: `${extracted.h1s.length > 0 ? "Headline OK" : "No headline"} · ${extracted.hasWhatsAppLink ? "WhatsApp OK" : "No WhatsApp"}`,
+        tr: `${extracted.h1s.length > 0 ? "Başlık var" : "Ana başlık yok"} · ${extracted.hasWhatsAppLink ? "WhatsApp var" : "WhatsApp yok"}`,
       },
     },
     {
@@ -427,8 +428,8 @@ export function scoreAudit(
       score: seoScore,
       status: statusFromScore(seoScore),
       metricSummary: {
-        en: `${extracted.hasHttps ? "HTTPS" : "HTTP"} · Schema ${extracted.hasSchemaOrg ? "yes" : "no"}`,
-        tr: `${extracted.hasHttps ? "HTTPS" : "HTTP"} · Schema ${extracted.hasSchemaOrg ? "var" : "yok"}`,
+        en: `${extracted.hasHttps ? "Secure lock OK" : "Not secure"} · ${extracted.hasSchemaOrg ? "Business card OK" : "No business card"}`,
+        tr: `${extracted.hasHttps ? "Güvenli bağlantı" : "Güvenli değil"} · ${extracted.hasSchemaOrg ? "İşletme kartı var" : "İşletme kartı yok"}`,
       },
     },
   ];

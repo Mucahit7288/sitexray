@@ -40,13 +40,11 @@ Synthesized from live Awwwards benchmarks:
    - Dark `#090E11` diagnostic hero with instant URL scanner input, live monospace step-by-step progress log, and zero-signup Sample Scan launches (`Aura Dental`, `Bosphorus Terrace`).
    - Elevated rounded diagnostic stage with coordinate-pinned alert pills (`SAMPLE SCAN`).
    - Crisp `#F7F9F8` workspace featuring 4-column thin-hairline rubric strip (`Performance 25%`, `Mobile UX 25%`, `Conversion & CTA 30%`, `SEO & Trust 20%`), split *"Shows Its Working"* accordion + sticky monospace evidence panel, dual-engine summary, and honest footer.
-2. **Shareable Audit Report (`/report/[id]`)**
-   - **Dark `#090E11` Top Diagnostic Strip:** Monospace section-progress rail, scanned domain & provenance badges (`Live Scan` / `Sample Scan`, `PageSpeed Live` / `HTTP Telemetry`, `Gemini` / `Deterministic`), overall score (`/100`), executive verdict, share link copy, Print/PDF export, and *"Request Redesign"* drawer trigger.
-   - **4-Column Thin-Hairline Score Cards:** Performance, Mobile UX, Conversion & CTA, SEO & Trust.
-   - **Split 2-Column Workspace (Desktop side-by-side / Mobile stacked):**
-     - **Left:** Monospace DOM & server telemetry console + severity-filterable findings (`All` / `Critical` / `High` / `Quick Win`) with exact DOM evidence, business impact, and concrete fix.
-     - **Right (Sticky):** Interactive **Before / After Hero Preview** with Desktop / Mobile frame toggle — renders real extracted brand name, palette accent, nav links, and refined editorial layout (zero invented testimonials or fake metrics).
-   - **One-Click Copyable Outreach Pitch Panel:** Bilingual (`EN` / `TR`) **WhatsApp** and **Cold Email (Subject + Body)** generator populated with real score, domain, top findings, and shareable report link.
+2. **Shareable Audit Report (`/report/[id]`) — 3 Spacious Sequential Chapters**
+   - **Dark `#090E11` Top Diagnostic Strip:** 3-chapter progress rail (`01. Site Analysis` · `02. Before & After` · `03. WhatsApp & Email`), scanned domain & provenance badges (`Live Scan` / `Sample Scan`, `PageSpeed Live` / `Estimated Speed`, `Gemini` / `Built-in Copy`), overall score (`/100`), plain-language executive summary, share link copy, Print/PDF export, and *"Request Redesign"* drawer trigger.
+   - **Chapter 01 — Site Analysis (`#analysis`):** 4-column thin-hairline score cards (`Loading Speed`, `Mobile Experience`, `Lead Conversion`, `Google & Trust`) + spacious 2-column plain-language findings grid (no developer jargon in customer-facing titles; exact DOM proof tucked inside collapsible *"Show technical proof"* toggles) + single collapsed developer telemetry drawer (`HTTP / Server Telemetry` & raw DOM signals).
+   - **Chapter 02 — Large Before & After Hero Showcase (`#preview`):** Full-width cinema-scale interactive preview with 3 tabs (**After / Redesigned**, **Before / Current Site**, **Compare / Side by Side**) plus Desktop / Mobile width toggles — rendered strictly from real extracted brand name, palette accent, and menu context (zero fake metrics or testimonials).
+   - **Chapter 03 — WhatsApp & Email Sales Pitch (`#outreach`):** Dedicated dark editorial outreach generator in `EN` / `TR` populated with the real score, plain-language top findings, and shareable report URL with one-click copy and direct `wa.me` / `mailto:` actions.
 3. **Open-Core Audit Engine (`src/lib/audit/`)**
    - `url-safety.ts` — URL normalization, strict SSRF guard (protocol/port/credentials/private IPv4 & IPv6/DNS lookup), manual redirect validation, timeout & byte limits.
    - `html-extractor.ts` — Cheerio signal extraction (title, meta, H1/H2, CTAs, WhatsApp/tel/mailto/forms, viewport, a11y alt coverage, schema, brand & accent hex, monospace telemetry).

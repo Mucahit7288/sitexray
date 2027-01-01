@@ -1,7 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { AlertTriangle, ArrowUpRight, Check, Monitor, Smartphone } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  Check,
+  Columns2,
+  Monitor,
+  Smartphone,
+} from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { ExtractedSiteData, HeroBlueprint } from "@/lib/audit/types";
 
@@ -10,82 +17,401 @@ interface HeroPreviewPanelProps {
   blueprint: HeroBlueprint;
 }
 
+type PreviewMode = "after" | "before" | "compare";
+
 export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps) {
   const { locale, dict } = useLanguage();
-  const [mode, setMode] = useState<"after" | "before">("after");
+  const [mode, setMode] = useState<PreviewMode>("after");
   const [viewport, setViewport] = useState<"desktop" | "mobile">("desktop");
 
   const accent = blueprint.accentColorHex || "#0B7A4B";
+  const isCompact = mode === "compare" || viewport === "mobile";
 
-  return (
-    <div id="preview" className="lg:sticky lg:top-28 space-y-4 print-break-inside-avoid">
-      <div className="rounded-lg border border-hairline bg-surface overflow-hidden shadow-[0_10px_30px_rgba(9,14,17,0.06)] print-surface">
-        {/* Panel Header */}
-        <div className="px-5 py-4 border-b border-hairline space-y-3">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 className="text-base font-semibold tracking-[-0.015em] text-ink-light">
-                {dict.report.previewTitle}
-              </h2>
-              <p className="text-xs text-muted-light mt-0.5">
-                {dict.report.previewSubtitle}
-              </p>
-            </div>
-            <span
-              className="inline-flex items-center gap-1.5 font-mono text-[10px] px-2 py-0.5 rounded border border-hairline bg-daylight text-ink-light shrink-0"
-              title="Extracted brand accent color"
-            >
-              <span
-                className="w-2.5 h-2.5 rounded-full border border-black/10"
-                style={{ backgroundColor: accent }}
-              />
-              {accent}
+  const gapLabels: string[] = [];
+  if (!extracted.hasWhatsAppLink) {
+    gapLabels.push(locale === "tr" ? "WhatsApp butonu yok" : "No WhatsApp button");
+  }
+  if (!extracted.hasPhoneLink) {
+    gapLabels.push(locale === "tr" ? "Tek tıkla arama yok" : "No tap-to-call link");
+  }
+  if (extracted.imagesMissingAlt > 0) {
+    gapLabels.push(
+      locale === "tr"
+        ? `${extracted.imagesMissingAlt} fotoğraf tanımsız`
+        : `${extracted.imagesMissingAlt} unlabeled photos`
+    );
+  }
+  if (!extracted.hasSchemaOrg) {
+    gapLabels.push(locale === "tr" ? "İşletme kartı eksik" : "Missing business card");
+  }
+
+  const renderBeforeCard = (compact: boolean) => (
+    <div className="rounded-xl border border-hairline-strong bg-surface overflow-hidden shadow-[0_14px_38px_rgba(9,14,17,0.07)] h-full flex flex-col">
+      {/* Browser Bar */}
+      <div className="px-4 py-2.5 border-b border-hairline bg-[#F1F4F2] flex items-center justify-between gap-2 font-mono text-[10px] text-muted-light">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-hairline-strong" />
+          <span className="w-2.5 h-2.5 rounded-full bg-hairline-strong" />
+          <span className="w-2.5 h-2.5 rounded-full bg-hairline-strong" />
+        </div>
+        <span className="truncate px-2.5 py-0.5 rounded bg-surface border border-hairline text-ink-light/80">
+          {extracted.domain}
+        </span>
+        <span className="shrink-0 uppercase tracking-[0.08em] font-semibold text-critical">
+          {locale === "tr" ? "MEVCUT" : "BEFORE"}
+        </span>
+      </div>
+
+      {/* Snapshot Body */}
+      <div
+        className={`flex-1 bg-[#FAFAFA] flex flex-col justify-between ${
+          compact ? "p-5 sm:p-6 space-y-5" : "p-7 sm:p-10 space-y-7"
+        }`}
+      >
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3 pb-3.5 border-b border-dashed border-hairline-strong">
+            <span className="text-sm font-semibold text-ink-light/75 truncate">
+              {extracted.brandName}
+            </span>
+            <span className="font-mono text-[10px] text-muted-light shrink-0">
+              {extracted.navItems.length}{" "}
+              {locale === "tr" ? "menü öğesi" : "menu items"}
             </span>
           </div>
 
-          {/* Toggles: Before/After + Desktop/Mobile */}
-          <div className="no-print flex flex-wrap items-center justify-between gap-2">
-            <div
-              role="group"
-              aria-label="Before and After preview mode"
-              className="inline-flex items-center rounded-md border border-hairline bg-daylight p-0.5"
-            >
-              <button
-                type="button"
-                onClick={() => setMode("before")}
-                className={`min-h-[36px] px-3 rounded font-mono text-xs transition-colors cursor-pointer ${
-                  mode === "before"
-                    ? "bg-surface text-ink-light font-semibold shadow-sm"
-                    : "text-muted-light hover:text-ink-light"
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
+              {dict.report.beforeExtractedTitle}
+            </div>
+            <div className="text-sm font-medium px-3 py-2 rounded-md bg-surface border border-hairline text-ink-light">
+              {extracted.title || (locale === "tr" ? "(Başlık bulunamadı)" : "(No title found)")}
+            </div>
+          </div>
+
+          {extracted.h1s.length === 0 ? (
+            <div className="rounded-lg border border-critical/40 bg-critical/8 p-4 flex items-start gap-3">
+              <AlertTriangle className="w-5 h-5 text-critical shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div className="text-sm font-semibold text-critical">
+                  {dict.report.beforeMissingH1}
+                </div>
+                <p className="text-xs leading-relaxed text-muted-light">
+                  {locale === "tr"
+                    ? "Yeni ziyaretçiler sayfa açılır açılmaz ne sunduğunuzu net bir başlıkta göremiyor."
+                    : "New visitors don't see a strong headline explaining what you offer right when the page loads."}
+                </p>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
+                {locale === "tr" ? "Mevcut ana başlık" : "Current opening headline"}
+              </span>
+              <div
+                className={`font-bold text-ink-light leading-tight ${
+                  compact ? "text-xl" : "text-2xl sm:text-3xl"
                 }`}
               >
-                {dict.report.beforeTab}
-              </button>
-              <button
-                type="button"
-                onClick={() => setMode("after")}
-                className={`min-h-[36px] px-3 rounded font-mono text-xs transition-colors cursor-pointer ${
-                  mode === "after"
-                    ? "bg-obsidian text-mint-dark font-semibold"
-                    : "text-muted-light hover:text-ink-light"
-                }`}
-              >
-                {dict.report.afterTab}
-              </button>
+                {extracted.h1s[0]}
+              </div>
+            </div>
+          )}
+
+          <p className="text-sm leading-relaxed text-muted-light border-l-2 border-hairline-strong pl-4">
+            {extracted.heroSnippet || extracted.metaDescription || "—"}
+          </p>
+
+          <div className="space-y-2">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
+              {dict.report.beforeDetectedCtas}
+            </div>
+            {extracted.ctaTexts.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {extracted.ctaTexts.slice(0, 4).map((cta) => (
+                  <span
+                    key={cta}
+                    className="px-3 py-1.5 rounded-md border border-hairline-strong bg-surface text-xs font-medium text-ink-light/85"
+                  >
+                    {cta}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <div className="text-xs font-medium text-critical">
+                {dict.report.beforeNoCta}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Plain-language missing points */}
+        {gapLabels.length > 0 && (
+          <div className="pt-4 border-t border-hairline space-y-2">
+            <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
+              {dict.report.beforeGapsLabel}
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px] font-medium">
+              {gapLabels.map((label) => (
+                <span
+                  key={label}
+                  className="px-2.5 py-1 rounded-md bg-critical/10 text-critical border border-critical/25"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  const renderAfterCard = (compact: boolean) => (
+    <div className="rounded-xl border border-hairline-strong bg-surface overflow-hidden shadow-[0_22px_55px_rgba(9,14,17,0.11)] h-full flex flex-col">
+      {/* Browser Bar */}
+      <div className="px-4 py-2.5 border-b border-hairline bg-[#F1F4F2] flex items-center justify-between gap-2 font-mono text-[10px] text-muted-light">
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-hairline-strong" />
+          <span className="w-2.5 h-2.5 rounded-full bg-hairline-strong" />
+          <span className="w-2.5 h-2.5 rounded-full bg-hairline-strong" />
+        </div>
+        <span className="truncate px-2.5 py-0.5 rounded bg-surface border border-hairline text-ink-light/80">
+          {extracted.domain}
+        </span>
+        <span className="shrink-0 uppercase tracking-[0.08em] font-semibold text-mint-light">
+          {locale === "tr" ? "YENİ" : "AFTER"}
+        </span>
+      </div>
+
+      {/* Redesigned Navigation Bar */}
+      <div
+        className={`border-b border-hairline flex items-center justify-between gap-3 ${
+          compact ? "px-5 py-3.5" : "px-7 sm:px-10 py-4"
+        }`}
+      >
+        <div className="inline-flex items-center gap-2.5 min-w-0">
+          <span
+            className="w-3 h-3 rounded-sm shrink-0"
+            style={{ backgroundColor: accent }}
+          />
+          <span className="text-sm font-semibold tracking-[-0.015em] text-ink-light truncate">
+            {blueprint.brandName}
+          </span>
+        </div>
+
+        {!compact && (
+          <div className="hidden md:flex items-center gap-6 text-[13px] text-muted-light">
+            {blueprint.navItems.slice(0, 4).map((item) => (
+              <span key={item} className="truncate max-w-[110px]">
+                {item}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <span
+          className="shrink-0 text-xs font-semibold px-3.5 py-2 rounded-md text-white"
+          style={{ backgroundColor: accent }}
+        >
+          {blueprint.primaryCta[locale]}
+        </span>
+      </div>
+
+      {/* Spacious Editorial Hero Body */}
+      <div
+        className={`flex-1 flex flex-col justify-center ${
+          compact ? "p-5 sm:p-7 space-y-6" : "p-7 sm:p-12 lg:p-14"
+        }`}
+      >
+        <div
+          className={`grid gap-8 items-center ${
+            compact ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-12 lg:gap-12"
+          }`}
+        >
+          {/* Hero Left: Big Serif Headline + CTA */}
+          <div className={compact ? "space-y-5" : "lg:col-span-7 space-y-6"}>
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-daylight border border-hairline font-mono text-[10px] tracking-[0.12em] uppercase text-muted-light">
+              <span
+                className="w-1.5 h-1.5 rounded-full"
+                style={{ backgroundColor: accent }}
+              />
+              <span className="truncate max-w-[300px]">
+                {blueprint.eyebrow[locale]}
+              </span>
             </div>
 
+            <h3
+              className={`font-serif leading-[1.01] tracking-[-0.02em] text-ink-light ${
+                compact
+                  ? "text-[34px] sm:text-[38px]"
+                  : "text-[42px] sm:text-[54px] lg:text-[60px]"
+              }`}
+            >
+              {blueprint.headlineStart[locale]}{" "}
+              <em className="italic font-normal" style={{ color: accent }}>
+                {blueprint.headlineItalic[locale]}
+              </em>
+            </h3>
+
+            <p
+              className={`leading-relaxed text-muted-light max-w-xl ${
+                compact ? "text-sm" : "text-[15px] sm:text-base"
+              }`}
+            >
+              {blueprint.subheadline[locale]}
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <span
+                className="inline-flex items-center gap-2 min-h-[46px] px-5 py-2.5 rounded-md text-sm font-semibold text-white shadow-sm"
+                style={{ backgroundColor: accent }}
+              >
+                <span>{blueprint.primaryCta[locale]}</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </span>
+              <span className="inline-flex items-center min-h-[46px] px-5 py-2.5 rounded-md text-sm font-semibold border border-hairline-strong text-ink-light bg-daylight/60">
+                {blueprint.secondaryCta[locale]}
+              </span>
+            </div>
+          </div>
+
+          {/* Hero Right: Grounded Visual Action & Benefit Card */}
+          <div className={compact ? "" : "lg:col-span-5"}>
+            <div className="rounded-xl border border-hairline bg-daylight p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-muted-light">
+                  {dict.report.afterChecklistTitle}
+                </span>
+                <span
+                  className="px-2 py-0.5 rounded font-mono text-[9.5px] tracking-[0.08em] text-white"
+                  style={{ backgroundColor: accent }}
+                >
+                  {dict.report.afterBadge}
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {blueprint.capabilities.slice(0, 3).map((cap, idx) => (
+                  <div
+                    key={cap.en}
+                    className="flex items-center gap-3 rounded-lg bg-surface border border-hairline px-3.5 py-3"
+                  >
+                    <span
+                      className="w-6 h-6 rounded-full inline-flex items-center justify-center shrink-0 text-white"
+                      style={{ backgroundColor: accent }}
+                    >
+                      <Check className="w-3.5 h-3.5" strokeWidth={2.5} />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-sm font-medium text-ink-light leading-snug">
+                        {cap[locale]}
+                      </div>
+                      <div className="font-mono text-[10px] text-muted-light mt-0.5">
+                        0{idx + 1} · {blueprint.navItems[idx] || blueprint.brandName}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <section id="preview" className="space-y-6 print-break-inside-avoid">
+      {/* Chapter 02 Header + Controls */}
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+        <div className="space-y-2 max-w-2xl">
+          <p className="font-mono text-[11px] tracking-[0.14em] text-mint-light uppercase">
+            {dict.report.chapter2Eyebrow}
+          </p>
+          <h2 className="font-serif text-3xl sm:text-4xl lg:text-[44px] leading-[1.06] tracking-[-0.015em] text-ink-light">
+            {dict.report.chapter2TitleStart}{" "}
+            <em className="italic text-mint-light font-normal">
+              {dict.report.chapter2TitleItalic}
+            </em>
+          </h2>
+          <p className="text-sm sm:text-[15px] leading-relaxed text-muted-light">
+            {dict.report.chapter2Subtitle}
+          </p>
+        </div>
+
+        {/* Mode & Viewport Controls */}
+        <div className="no-print flex flex-wrap items-center gap-2.5 shrink-0">
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-2 rounded-md border border-hairline bg-surface text-ink-light"
+            title="Extracted brand accent color"
+          >
+            <span
+              className="w-2.5 h-2.5 rounded-full border border-black/10"
+              style={{ backgroundColor: accent }}
+            />
+            {accent}
+          </span>
+
+          <div
+            role="tablist"
+            aria-label="Preview view mode"
+            className="inline-flex items-center rounded-md border border-hairline bg-surface p-0.5 shadow-sm"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "after"}
+              onClick={() => setMode("after")}
+              className={`min-h-[38px] px-3.5 rounded font-mono text-xs transition-colors cursor-pointer ${
+                mode === "after"
+                  ? "bg-obsidian text-mint-dark font-semibold"
+                  : "text-muted-light hover:text-ink-light"
+              }`}
+            >
+              {dict.report.afterTab}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "before"}
+              onClick={() => setMode("before")}
+              className={`min-h-[38px] px-3.5 rounded font-mono text-xs transition-colors cursor-pointer ${
+                mode === "before"
+                  ? "bg-obsidian text-ink-dark font-semibold"
+                  : "text-muted-light hover:text-ink-light"
+              }`}
+            >
+              {dict.report.beforeTab}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "compare"}
+              onClick={() => setMode("compare")}
+              className={`hidden md:inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded font-mono text-xs transition-colors cursor-pointer ${
+                mode === "compare"
+                  ? "bg-obsidian text-mint-dark font-semibold"
+                  : "text-muted-light hover:text-ink-light"
+              }`}
+            >
+              <Columns2 className="w-3.5 h-3.5" />
+              {dict.report.compareTab}
+            </button>
+          </div>
+
+          {mode !== "compare" && (
             <div
               role="group"
               aria-label="Preview viewport width"
-              className="inline-flex items-center rounded-md border border-hairline bg-daylight p-0.5"
+              className="inline-flex items-center rounded-md border border-hairline bg-surface p-0.5 shadow-sm"
             >
               <button
                 type="button"
                 onClick={() => setViewport("desktop")}
                 aria-label={dict.report.desktopToggle}
-                className={`min-h-[36px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
                   viewport === "desktop"
-                    ? "bg-surface text-ink-light shadow-sm"
+                    ? "bg-daylight text-ink-light font-semibold"
                     : "text-muted-light hover:text-ink-light"
                 }`}
               >
@@ -96,9 +422,9 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
                 type="button"
                 onClick={() => setViewport("mobile")}
                 aria-label={dict.report.mobileToggle}
-                className={`min-h-[36px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
+                className={`min-h-[38px] px-2.5 rounded inline-flex items-center gap-1.5 font-mono text-[11px] transition-colors cursor-pointer ${
                   viewport === "mobile"
-                    ? "bg-surface text-ink-light shadow-sm"
+                    ? "bg-daylight text-ink-light font-semibold"
                     : "text-muted-light hover:text-ink-light"
                 }`}
               >
@@ -106,232 +432,36 @@ export function HeroPreviewPanel({ extracted, blueprint }: HeroPreviewPanelProps
                 <span className="hidden sm:inline">{dict.report.mobileToggle}</span>
               </button>
             </div>
-          </div>
+          )}
         </div>
+      </div>
 
-        {/* Live Preview Canvas */}
-        <div className="p-4 sm:p-5 bg-daylight daylight-grid flex justify-center">
-          <div
-            className={`w-full transition-all duration-300 rounded-lg border border-hairline-strong bg-surface overflow-hidden shadow-[0_14px_34px_rgba(9,14,17,0.08)] ${
-              viewport === "mobile" ? "max-w-[340px]" : "max-w-full"
-            }`}
-          >
-            {/* Browser URL bar */}
-            <div className="px-3.5 py-2 border-b border-hairline bg-[#F1F4F2] flex items-center justify-between gap-2 font-mono text-[10px] text-muted-light">
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="w-2 h-2 rounded-full bg-hairline-strong" />
-                <span className="w-2 h-2 rounded-full bg-hairline-strong" />
-                <span className="w-2 h-2 rounded-full bg-hairline-strong" />
-              </div>
-              <span className="truncate px-2 py-0.5 rounded bg-surface border border-hairline text-ink-light/80">
-                {extracted.domain}
-              </span>
-              <span
-                className={`shrink-0 uppercase tracking-[0.08em] font-semibold ${
-                  mode === "after" ? "text-mint-light" : "text-critical"
-                }`}
-              >
-                {mode === "after" ? "AFTER" : "BEFORE"}
-              </span>
+      {/* Full-Width Cinema Showcase Stage */}
+      <div className="rounded-xl border border-hairline bg-surface overflow-hidden shadow-[0_8px_28px_rgba(9,14,17,0.05)] print-surface">
+        <div className="p-4 sm:p-8 lg:p-10 bg-daylight daylight-grid flex justify-center">
+          {mode === "compare" ? (
+            <div className="w-full grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              {renderBeforeCard(true)}
+              {renderAfterCard(true)}
             </div>
-
-            {mode === "before" ? (
-              /* BEFORE: Actual extracted structural snapshot */
-              <div className="p-5 sm:p-6 space-y-5 bg-[#FAFAFA]">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-dashed border-hairline-strong">
-                  <span className="text-xs font-semibold text-ink-light/70 truncate">
-                    {extracted.brandName}
-                  </span>
-                  <span className="font-mono text-[10px] text-muted-light shrink-0">
-                    nav={extracted.navItems.length}
-                  </span>
-                </div>
-
-                <div className="space-y-2.5">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
-                    {dict.report.beforeExtractedTitle}
-                  </div>
-                  <div className="text-xs font-mono px-2.5 py-1.5 rounded bg-surface border border-hairline text-ink-light">
-                    {extracted.title || "(missing)"}
-                  </div>
-                </div>
-
-                {extracted.h1s.length === 0 ? (
-                  <div className="rounded-md border border-critical/40 bg-critical/8 p-3.5 flex items-start gap-2.5">
-                    <AlertTriangle className="w-4 h-4 text-critical shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <div className="text-xs font-semibold text-critical">
-                        {dict.report.beforeMissingH1}
-                      </div>
-                      <p className="text-[11px] font-mono text-muted-light">
-                        h1_count = 0 · images_missing_alt = {extracted.imagesMissingAlt}/
-                        {extracted.imagesTotal}
-                      </p>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="space-y-1.5">
-                    <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
-                      DOM &lt;h1&gt;
-                    </span>
-                    <div className="text-lg font-bold text-ink-light leading-tight">
-                      {extracted.h1s[0]}
-                    </div>
-                  </div>
-                )}
-
-                <p className="text-xs leading-relaxed text-muted-light border-l-2 border-hairline-strong pl-3">
-                  {extracted.heroSnippet || extracted.metaDescription || "—"}
-                </p>
-
-                <div className="pt-2 space-y-2">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-light">
-                    {dict.report.beforeDetectedCtas}
-                  </div>
-                  {extracted.ctaTexts.length > 0 ? (
-                    <div className="flex flex-wrap gap-1.5">
-                      {extracted.ctaTexts.slice(0, 4).map((cta) => (
-                        <span
-                          key={cta}
-                          className="px-2.5 py-1 rounded border border-hairline-strong bg-surface text-xs text-ink-light/80"
-                        >
-                          {cta}
-                        </span>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-xs font-mono text-critical">
-                      {dict.report.beforeNoCta}
-                    </div>
-                  )}
-                </div>
-
-                {/* Diagnostic pins summary */}
-                <div className="pt-3 border-t border-hairline flex flex-wrap gap-1.5 font-mono text-[10px]">
-                  {!extracted.hasWhatsAppLink && (
-                    <span className="px-2 py-0.5 rounded bg-critical/10 text-critical border border-critical/25">
-                      NO WHATSAPP
-                    </span>
-                  )}
-                  {!extracted.hasPhoneLink && (
-                    <span className="px-2 py-0.5 rounded bg-critical/10 text-critical border border-critical/25">
-                      NO TEL: LINK
-                    </span>
-                  )}
-                  {extracted.imagesMissingAlt > 0 && (
-                    <span className="px-2 py-0.5 rounded bg-high/10 text-[#9a5504] border border-high/25">
-                      {extracted.imagesMissingAlt} NO ALT
-                    </span>
-                  )}
-                  {!extracted.hasSchemaOrg && (
-                    <span className="px-2 py-0.5 rounded bg-daylight text-muted-light border border-hairline-strong">
-                      NO SCHEMA
-                    </span>
-                  )}
-                </div>
-              </div>
-            ) : (
-              /* AFTER: High-craft redesigned editorial Hero grounded in real site data */
-              <div className="bg-surface">
-                {/* Redesigned Header */}
-                <div className="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2 min-w-0">
-                    <span
-                      className="w-2.5 h-2.5 rounded-sm shrink-0"
-                      style={{ backgroundColor: accent }}
-                    />
-                    <span className="text-xs font-semibold tracking-[-0.015em] text-ink-light truncate">
-                      {blueprint.brandName}
-                    </span>
-                  </div>
-                  {viewport === "desktop" && (
-                    <div className="hidden sm:flex items-center gap-3.5 text-[11px] text-muted-light">
-                      {blueprint.navItems.slice(0, 4).map((item) => (
-                        <span key={item} className="truncate max-w-[82px]">
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  <span
-                    className="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded text-white"
-                    style={{ backgroundColor: accent }}
-                  >
-                    {blueprint.primaryCta[locale]}
-                  </span>
-                </div>
-
-                {/* Redesigned Editorial Hero Body */}
-                <div className="p-5 sm:p-7 space-y-5">
-                  <div className="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-daylight border border-hairline font-mono text-[9.5px] tracking-[0.12em] uppercase text-muted-light">
-                    <span
-                      className="w-1.5 h-1.5 rounded-full"
-                      style={{ backgroundColor: accent }}
-                    />
-                    <span className="truncate max-w-[260px]">
-                      {blueprint.eyebrow[locale]}
-                    </span>
-                  </div>
-
-                  <h3
-                    className={`font-serif leading-[1.02] tracking-[-0.02em] text-ink-light ${
-                      viewport === "mobile" ? "text-[30px]" : "text-[34px] sm:text-[38px]"
-                    }`}
-                  >
-                    {blueprint.headlineStart[locale]}{" "}
-                    <em className="italic font-normal" style={{ color: accent }}>
-                      {blueprint.headlineItalic[locale]}
-                    </em>
-                  </h3>
-
-                  <p className="text-[13px] leading-relaxed text-muted-light max-w-md">
-                    {blueprint.subheadline[locale]}
-                  </p>
-
-                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                    <span
-                      className="inline-flex items-center gap-1.5 min-h-[38px] px-4 py-2 rounded-md text-xs font-semibold text-white"
-                      style={{ backgroundColor: accent }}
-                    >
-                      <span>{blueprint.primaryCta[locale]}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </span>
-                    <span className="inline-flex items-center min-h-[38px] px-4 py-2 rounded-md text-xs font-semibold border border-hairline-strong text-ink-light bg-daylight/60">
-                      {blueprint.secondaryCta[locale]}
-                    </span>
-                  </div>
-
-                  {/* Grounded Capability Hairline Strip */}
-                  <div
-                    className={`pt-4 border-t border-hairline grid gap-2.5 ${
-                      viewport === "mobile" ? "grid-cols-1" : "grid-cols-3"
-                    }`}
-                  >
-                    {blueprint.capabilities.slice(0, 3).map((cap) => (
-                      <div
-                        key={cap.en}
-                        className="flex items-start gap-1.5 text-[11px] leading-snug text-ink-light"
-                      >
-                        <Check
-                          className="w-3.5 h-3.5 shrink-0 mt-0.5"
-                          style={{ color: accent }}
-                        />
-                        <span>{cap[locale]}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
+          ) : (
+            <div
+              className={`w-full transition-all duration-300 ${
+                viewport === "mobile" ? "max-w-[390px]" : "max-w-full"
+              }`}
+            >
+              {mode === "before"
+                ? renderBeforeCard(isCompact)
+                : renderAfterCard(isCompact)}
+            </div>
+          )}
         </div>
 
-        {/* Honesty footer */}
-        <div className="px-5 py-3 border-t border-hairline bg-surface flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted-light">
+        <div className="px-6 py-3.5 border-t border-hairline bg-surface flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-muted-light">
           <span>{dict.report.afterGroundNote}</span>
           <span className="text-mint-light">{dict.report.afterNoFakeNote}</span>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

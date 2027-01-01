@@ -58,13 +58,13 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
     <div className="min-h-screen flex flex-col bg-daylight text-ink-light">
       <SiteHeader />
 
-      {/* Style 02 Signature Dark #090E11 Top Diagnostic Strip */}
+      {/* Top Dark #090E11 Diagnostic Strip */}
       <section
         id="verdict"
         className="bg-obsidian obsidian-grid text-ink-dark border-b border-obsidian-line print-dark-header"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12 space-y-6">
-          {/* Monospace section-progress rail + action bar */}
+          {/* 3-Chapter progress rail + action bar */}
           <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-obsidian-line">
             <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
               <Link
@@ -77,17 +77,10 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
               <span className="text-obsidian-line hidden sm:inline">|</span>
               <button
                 type="button"
-                onClick={() => smoothScrollToId("verdict", 80)}
+                onClick={() => smoothScrollToId("analysis", 104)}
                 className="text-mint-dark hover:underline cursor-pointer"
               >
-                {dict.report.rail.verdict}
-              </button>
-              <button
-                type="button"
-                onClick={() => smoothScrollToId("telemetry", 104)}
-                className="text-muted-dark hover:text-ink-dark cursor-pointer"
-              >
-                {dict.report.rail.telemetry}
+                {dict.report.rail.analysis}
               </button>
               <button
                 type="button"
@@ -132,7 +125,7 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
 
               <button
                 type="button"
-                onClick={() => smoothScrollToId("outreach", 96)}
+                onClick={() => smoothScrollToId("outreach", 104)}
                 className="inline-flex items-center gap-1.5 min-h-[40px] px-3 rounded-md border border-obsidian-line bg-obsidian-surface text-xs font-mono text-mint-dark hover:border-mint-dark/60 cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
@@ -184,12 +177,12 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
 
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] leading-[1.02] tracking-[-0.02em] text-ink-dark break-words">
                 {report.extracted.brandName}{" "}
-                <em className="italic text-mint-dark font-normal text-[0.78em]">
+                <em className="italic text-mint-dark font-normal text-[0.75em]">
                   ({report.extracted.domain})
                 </em>
               </h1>
 
-              <p className="text-sm sm:text-[15px] leading-relaxed text-muted-dark max-w-3xl">
+              <p className="text-sm sm:text-[16px] leading-relaxed text-muted-dark max-w-3xl">
                 {report.teardown.executiveSummary[locale]}
               </p>
             </div>
@@ -197,7 +190,7 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
             {/* Overall Tabular Score */}
             <div className="lg:col-span-4 flex lg:justify-end">
               <div
-                className={`w-full sm:w-auto min-w-[210px] rounded-lg border bg-obsidian-surface px-6 py-5 ${scoreTone}`}
+                className={`w-full sm:w-auto min-w-[215px] rounded-lg border bg-obsidian-surface px-6 py-5 ${scoreTone}`}
               >
                 <div className="font-mono text-[10px] tracking-[0.14em] uppercase text-muted-dark">
                   {dict.report.overallScore}
@@ -209,8 +202,7 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
                   <span className="text-base text-muted-dark">/100</span>
                 </div>
                 <div className="mt-2 font-mono text-[11px] text-muted-dark">
-                  {report.findings.length} {dict.report.findingsCount} · HTTP{" "}
-                  {report.extracted.statusCode}
+                  {report.findings.length} {dict.report.findingsCount}
                 </div>
               </div>
             </div>
@@ -218,30 +210,30 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
         </div>
       </section>
 
-      {/* Crisp #F7F9F8 Diagnostic Workspace */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-8">
-        {/* 4-Column Thin-Hairline Score Cards */}
-        <ScoreStrip categories={report.categories} />
+      {/* Spacious 3-Chapter Sequential Report Flow */}
+      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-16 lg:space-y-20">
+        {/* CHAPTER 01: SITE ANALYSIS (4-col Score Strip + Plain-Language Findings + Collapsible Proof) */}
+        <section id="analysis" className="space-y-10">
+          <ScoreStrip categories={report.categories} />
+          <EvidencePanel
+            extracted={report.extracted}
+            pageSpeed={report.pageSpeed}
+            findings={report.findings}
+          />
+        </section>
 
-        {/* Split Workspace: Left Monospace DOM Evidence / Right Sticky Before-After Hero Preview */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          <div className="lg:col-span-6">
-            <EvidencePanel
-              extracted={report.extracted}
-              pageSpeed={report.pageSpeed}
-              findings={report.findings}
-            />
-          </div>
-          <div className="lg:col-span-6">
-            <HeroPreviewPanel
-              extracted={report.extracted}
-              blueprint={report.teardown.heroBlueprint}
-            />
-          </div>
+        {/* CHAPTER 02: LARGE FULL-WIDTH BEFORE & AFTER HERO SHOWCASE */}
+        <div className="border-t border-hairline pt-12 lg:pt-16">
+          <HeroPreviewPanel
+            extracted={report.extracted}
+            blueprint={report.teardown.heroBlueprint}
+          />
         </div>
 
-        {/* One-Click Copyable WhatsApp & Cold Email Sales Pitch */}
-        <OutreachPanel report={report} />
+        {/* CHAPTER 03: DEDICATED WHATSAPP & EMAIL SALES PITCH */}
+        <div className="border-t border-hairline pt-12 lg:pt-16">
+          <OutreachPanel report={report} />
+        </div>
       </main>
 
       <RedesignDrawer
