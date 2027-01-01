@@ -33,14 +33,18 @@ export function Reveal({
     const checkPassed = () => {
       if (!ref.current) return;
       const rect = ref.current.getBoundingClientRect();
-      if (rect.top <= window.innerHeight * 0.98) {
+      if (rect.top <= window.innerHeight * 1.05 || rect.bottom <= window.innerHeight) {
         setHasRevealed(true);
       }
     };
 
     checkPassed();
     window.addEventListener("scroll", checkPassed, { passive: true });
-    return () => window.removeEventListener("scroll", checkPassed);
+    window.addEventListener("resize", checkPassed, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkPassed);
+      window.removeEventListener("resize", checkPassed);
+    };
   }, [inView]);
 
   return (
@@ -49,8 +53,8 @@ export function Reveal({
         initial={{ opacity: 0, y: yOffset }}
         animate={hasRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: yOffset }}
         transition={{
-          duration: 0.52,
-          delay,
+          duration: 0.36,
+          delay: Math.min(delay, 0.12),
           ease: [0.22, 1, 0.36, 1],
         }}
       >

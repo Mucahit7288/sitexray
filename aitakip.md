@@ -10,7 +10,7 @@
 - [x] **Phase 3:** Scaffold Next.js App Router + TypeScript + Tailwind v4 + Framer Motion + Vitest.
 - [x] **Phase 4:** Implement open-core audit engine (`url-safety`, `html-extractor`, `pagespeed`, `scorer`, `ai-teardown`, `outreach`, `store`, `rate-limit`) + unit tests.
 - [x] **Phase 5:** Build SiteXray landing page, live scanner flow, shareable `/report/[id]` view, Before/After Hero preview, WhatsApp/Email outreach panel, print/PDF styles, and enquiry drawer.
-- [~] **Phase 6:** Live browser verification on desktop (`1440×900`) and mobile (`390×844`), fix any issues, update README & tracker.
+- [x] **Phase 6:** Live browser verification on desktop (`1440×900`) and mobile (`390×844`), fixes applied, README & GitHub Actions CI added.
 
 ## Decisions Log
 
@@ -20,25 +20,47 @@
 | 2026-12-31 | Benchmarks selected: **Ethiack** + **Finzu** | Ethiack contributes diagnostic monospace rail, alert pins & dark/light flips; Finzu contributes editorial serif hierarchy, hairline metrics & split sticky evidence panel. |
 | 2027-01-01 | Confirmed **Design Style #2** + **EN/TR** + **Outreach Pitch** | Sharp dark obsidian top strip (`#090E11`) paired with crisp daylight workspace (`#F7F9F8`), 4-col hairline cards, monospace evidence left, sticky Before/After preview right, one-click copyable WhatsApp/Email sales pitch. |
 | 2027-01-01 | Gemini SDK: `@google/genai` `interactions.create` + `gemini-helium` | Current non-deprecated SDK and model with structured JSON output + deterministic offline fallback. |
+| 2027-01-01 | GitHub branch-per-task workflow | Created `https://github.com/Mucahit7288/sitexray` with dedicated `feat/*` & `chore/*` branches merged via `--no-ff` into `main`. |
+
+## Branch History
+
+- `main` — Initial docs & repo config (`fb52dd2`)
+- `feat/nextjs-scaffold-tokens` — Next.js App Router, Style 02 tokens, EN/TR i18n (`bf8ebeb`)
+- `feat/open-core-audit-engine` — SSRF-safe audit engine, API routes, 11 Vitest tests (`339cbfd`)
+- `feat/landing-and-motion` — Style 02 landing scanner & Arayüz Skilli motion system (`cf57a43`)
+- `feat/diagnostic-report-workspace` — `/report/[id]` workspace, Before/After preview, EN/TR outreach generator (`4aab5ff`)
+- `chore/verification-docs-ci` — Live verification fixes, README, GitHub Actions CI & final tracker
+
+## Verification Results
+
+- `npx.cmd tsc --noEmit` → **0 errors**
+- `npm.cmd test` → **3/3 files, 11/11 tests passed** (`url-safety`, `html-extractor`, `scorer`)
+- `npm.cmd run build` → **clean production build** (`/` 47.5 kB, `/report/[id]` 11.8 kB)
+- **Live Browser — Desktop (`1440×900`):**
+  - `0` console errors, `0px` horizontal overflow (`1424.8px` / `1440px`)
+  - Smooth scroll, sticky monospace workflow panel, `EN ↔ TR` toggle, sample report (`/report/sample-clinic`) 4-col score cards, severity filters (`Critical` 2 / `High` 2 / `Quick Win` 1 / `All` 5), `Before / After` + `Desktop / Mobile` Hero preview toggles, `Copy WhatsApp Pitch` confirmation, `Cold Email` tab, and `Request Redesign` drawer all **PASS**.
+- **Live Browser — Mobile (`390×844`):**
+  - `0px` page horizontal overflow on `/` and `/report/sample-clinic`, `44×44px` menu toggle & drawer, clean vertical stacking of score cards, evidence console, Hero preview, and outreach panel — **PASS**.
+
+## Issues Caught & Fixed
+
+1. **Windows/Node `v26.14.0` `dns.lookup` returning `ENOTFOUND` on `example.com`:** Added c-ares `dns.resolve4` / `dns.resolve6` fallback in `src/lib/audit/url-safety.ts` (still validating every resolved IP against private/reserved CIDR guards). Note: direct outbound `fetch('https://example.com')` from this host hit `UND_ERR_CONNECT_TIMEOUT` (ISP/network condition).
+2. **`Reveal` cards partially faded during fast anchor smooth glide:** Tightened duration (`0.36s`), capped stagger delay (`0.12s`), added `resize` listener, and expanded passed-viewport latch threshold (`rect.top <= window.innerHeight * 1.05`).
+3. **Multi-line heading icon alignment on mobile (`EvidencePanel.tsx`):** Switched `inline-flex items-center` to `flex items-start gap-2` with `mt-0.5 shrink-0` so the `Terminal` icon aligns cleanly with line 1.
 
 ## Environment Notes
 
 - Working directory: `c:\Users\muham\OneDrive\Desktop\PROJELER\sitexray`
-- GitHub repo: `https://github.com/Mucahit7288/sitexray` (branch-per-task workflow)
+- GitHub repo: `https://github.com/Mucahit7288/sitexray`
 - Node `v26.14.0`, npm `11.21.3`, git `2.55.0.windows.5`
 - Windows PowerShell blocks `npm.ps1` / `npx.ps1` → always use `npm.cmd` and `npx.cmd`.
 
-## Files Created
+## Files Created (Key Modules)
 
-- `PROJECT_SPEC.md` (v1.0)
-- `aitakip.md`
-
-## Issues Caught & Fixed
-
-- *(None yet)*
-
-## Next Steps
-
-1. Finish Phase 3 scaffold & `npm.cmd install`.
-2. Build Phase 4 open-core audit engine + Vitest suite.
-3. Build Phase 5 Style #2 UI and verify live in browser on desktop & mobile.
+- `src/config/site.ts`, `src/app/globals.css`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/report/[id]/page.tsx`
+- `src/app/api/scan/route.ts`, `src/app/api/reports/[id]/route.ts`
+- `src/lib/audit/` (`types`, `url-safety`, `html-extractor`, `pagespeed`, `scorer`, `ai-teardown`, `outreach`, `store`, `rate-limit`, `runner`)
+- `src/lib/demo/sample-reports.ts`, `src/lib/i18n/` (`types`, `dictionaries`), `src/lib/smooth-scroll.ts`
+- `src/components/` (`LanguageProvider`, `SiteHeader`, `motion/*`, `landing/*`, `report/*`)
+- `tests/audit/` (`url-safety.test.ts`, `html-extractor.test.ts`, `scorer.test.ts`)
+- `README.md`, `.github/workflows/ci.yml`
