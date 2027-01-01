@@ -5,7 +5,7 @@ import { runSiteAudit } from "@/lib/audit/runner";
 import { UnsafeUrlError } from "@/lib/audit/url-safety";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const scanBodySchema = z.object({
   url: z.string().trim().min(3, "Enter a valid website URL.").max(500),

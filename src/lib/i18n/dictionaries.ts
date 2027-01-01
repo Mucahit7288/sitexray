@@ -136,7 +136,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
           title: "Full-Width Before / After Preview",
           summary:
             "Uses the scanned site's real brand name, accent hex, and navigation links to render a large, honest editorial Hero redesign.",
-          terminalTitle: "ai-teardown.ts (gemini-helium / fallback)",
+          terminalTitle: "ai-teardown.ts (gemini-3.5-flash-lite / fallback)",
           terminalLines: [
             "grounding.brand   : 'Aura Dental & Implant Studio'",
             "grounding.accent  : '#0B7A4B' (extracted theme-color)",
@@ -199,7 +199,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sampleScan: "SAMPLE SCAN",
         psiLive: "PAGESPEED LIVE",
         psiFallback: "ESTIMATED SPEED",
-        aiLive: "GEMINI HELIUM",
+        aiLive: "GEMINI AI",
         aiFallback: "BUILT-IN COPY",
       },
       actions: {
@@ -451,7 +451,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
           title: "Geniş Ekran Eski / Yeni Önizleme",
           summary:
             "Uydurma yorum veya metrik üretmeden; taranan sitenin gerçek marka adı, vurgu rengi ve menü öğeleriyle büyük ve net bir Hero konsepti çizer.",
-          terminalTitle: "ai-teardown.ts (gemini-helium / fallback)",
+          terminalTitle: "ai-teardown.ts (gemini-3.5-flash-lite / fallback)",
           terminalLines: [
             "grounding.brand   : 'Aura Dental & Implant Studio'",
             "grounding.accent  : '#0B7A4B' (extracted theme-color)",
@@ -514,7 +514,7 @@ export const dictionaries: Record<Locale, Dictionary> = {
         sampleScan: "ÖRNEK TARAMA",
         psiLive: "PAGESPEED CANLI",
         psiFallback: "TAHMİNİ HIZ",
-        aiLive: "GEMINI HELIUM",
+        aiLive: "GEMINI AI",
         aiFallback: "HAZIR METİN",
       },
       actions: {

@@ -5,7 +5,7 @@ function clamp(n: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, Math.round(n)));
 }
 
-function buildFallbackMetrics(extracted: ExtractedSiteData): PageSpeedMetrics {
+export function buildFallbackMetrics(extracted: ExtractedSiteData): PageSpeedMetrics {
   const htmlKb = extracted.htmlBytes / 1024;
   const estLcp = Math.round(
     extracted.responseTimeMs * 1.45 +

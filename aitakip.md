@@ -34,7 +34,8 @@
 - `feat/motion-transitions-scrollable-preview` — Added 4 distinct transitions (`xray-shutter`, `slide-curtain`, `aperture-home`, `EN↔TR` circular wave ripple) + scrollable full-page Desktop/Mobile/Compare Before & After previews (`6b95bc1`)
 - `chore/update-contact-config` — Configured real WhatsApp (`+90 551 134 84 73`) and Gmail (`Mucahit7288@gmail.com`) in `src/config/site.ts`; prepared gitignored `.env.local` (`88aa770`)
 - `feat/client-view-og-luxury-themes` — Added Client View (`?view=client`), dynamic `1200×630` OG PNG, and 3 Luxury Themes (`72c0d38`)
-- `feat/vercel-persistent-storage` — Added pluggable Upstash Redis / Vercel KV + Supabase Postgres adapters (`store.ts`, `supabase/schema.sql`), `vercel.json`, `metadataBase`, `maxDuration=30`, and `GET /api/health`
+- `feat/vercel-persistent-storage` — Added pluggable Upstash Redis / Vercel KV + Supabase Postgres adapters, `vercel.json`, `metadataBase`, and `GET /api/health` (`fbc283a`)
+- `fix/scan-speed-timeouts` — Switched Gemini from `gemini-helium` (`33.8s–41.4s` latency causing Vercel `504`) to `gemini-3.5-flash-lite` (`830ms`), added hard `9s` `Promise.race` timeout, ran PageSpeed + Gemini in parallel, raised `maxDuration = 60`, and hardened non-JSON error handling in `ScannerHero.tsx`
 
 ## Verification Results
 
