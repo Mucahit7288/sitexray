@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { getReport } from "@/lib/audit/store";
 
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
 export async function GET(
   _request: Request,
   context: { params: Promise<{ id: string }> }
