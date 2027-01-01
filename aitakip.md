@@ -7,8 +7,8 @@
 - [x] **Phase 0:** Project naming agreed (`SiteXray`; companion app `Runway`). Initial `PROJECT_SPEC.md` & `aitakip.md` created.
 - [x] **Phase 1:** Live benchmark analysis of 2 high-craft websites completed (`ethiack.com` & `finzu.ai` via `awwwards.com/websites/`).
 - [x] **Phase 2:** Design Style #2 confirmed by user (dark `#090E11` top strip + crisp `#F7F9F8` workspace, 4-column hairline score cards, left monospace DOM/server evidence, right sticky Before/After Hero preview, EN+TR toggle, one-click WhatsApp/Email sales pitch).
-- [~] **Phase 3:** Scaffold Next.js App Router + TypeScript + Tailwind v4 + Framer Motion + Vitest.
-- [ ] **Phase 4:** Implement open-core audit engine (`url-safety`, `html-extractor`, `pagespeed`, `scorer`, `ai-teardown`, `outreach`, `store`, `rate-limit`) + unit tests.
+- [x] **Phase 3:** Scaffold Next.js App Router + TypeScript + Tailwind v4 + Framer Motion + Vitest.
+- [~] **Phase 4:** Implement open-core audit engine (`url-safety`, `html-extractor`, `pagespeed`, `scorer`, `ai-teardown`, `outreach`, `store`, `rate-limit`) + unit tests.
 - [ ] **Phase 5:** Build SiteXray landing page, live scanner flow, shareable `/report/[id]` view, Before/After Hero preview, WhatsApp/Email outreach panel, print/PDF styles, and enquiry drawer.
 - [ ] **Phase 6:** Live browser verification on desktop (`1440×900`) and mobile (`390×844`), fix any issues, update README & tracker.
 
@@ -24,6 +24,7 @@
 ## Environment Notes
 
 - Working directory: `c:\Users\muham\OneDrive\Desktop\PROJELER\sitexray`
+- GitHub repo: `https://github.com/Mucahit7288/sitexray` (branch-per-task workflow)
 - Node `v26.14.0`, npm `11.21.3`, git `2.55.0.windows.5`
 - Windows PowerShell blocks `npm.ps1` / `npx.ps1` → always use `npm.cmd` and `npx.cmd`.
 
