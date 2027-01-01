@@ -23,7 +23,11 @@ export function ReportNotFound() {
             {dict.report.notFound.desc}
           </p>
           <div className="pt-2">
-            <TactileButton href="/" variant="obsidian">
+            <TactileButton
+              href="/"
+              transitionVariant="xray-shutter"
+              variant="obsidian"
+            >
               {dict.report.notFound.cta}
             </TactileButton>
           </div>

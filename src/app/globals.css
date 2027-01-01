@@ -98,6 +98,16 @@
   border-radius: 999px;
 }
 
+/* Scoped View Transitions API rules for EN <-> TR circular wave ripple */
+html.lang-wave-active::view-transition-old(root),
+html.lang-wave-active::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html.lang-wave-active::view-transition-new(root) {
+  z-index: 2;
+}
+
 /* Clean PDF / Print stylesheet for shareable /report/[id] */
 @media print {
   @page {

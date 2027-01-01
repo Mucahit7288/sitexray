@@ -1,16 +1,17 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { AlertTriangle, ArrowUpRight, Terminal } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 
 export function DiagnosticStage() {
   const { dict } = useLanguage();
 
   return (
-    <Link
+    <TransitionLink
       href="/report/sample-clinic"
+      variant="slide-curtain"
       className="hover-lift group block rounded-xl border border-obsidian-line bg-obsidian-surface p-4 sm:p-5 shadow-[0_28px_70px_rgba(0,0,0,0.5)]"
     >
       {/* Top browser/telemetry strip */}
@@ -101,6 +102,6 @@ export function DiagnosticStage() {
           </div>
         </div>
       </div>
-    </Link>
+    </TransitionLink>
   );
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { ArrowLeft, Check, Copy, MessageSquare, Printer, Sparkles } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { SiteHeader } from "@/components/SiteHeader";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { EvidencePanel } from "@/components/report/EvidencePanel";
 import { HeroPreviewPanel } from "@/components/report/HeroPreviewPanel";
 import { OutreachPanel } from "@/components/report/OutreachPanel";
@@ -67,13 +67,14 @@ export function ReportWorkspace({ report }: ReportWorkspaceProps) {
           {/* 3-Chapter progress rail + action bar */}
           <div className="no-print flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-obsidian-line">
             <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
-              <Link
+              <TransitionLink
                 href="/"
+                variant="xray-shutter"
                 className="inline-flex items-center gap-1.5 text-muted-dark hover:text-ink-dark transition-colors min-h-[34px]"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 {dict.common.scanAnother}
-              </Link>
+              </TransitionLink>
               <span className="text-obsidian-line hidden sm:inline">|</span>
               <button
                 type="button"

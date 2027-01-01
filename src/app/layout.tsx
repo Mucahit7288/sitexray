@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { TransitionProvider } from "@/components/motion/TransitionProvider";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -46,7 +47,9 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased bg-daylight text-ink-light selection:bg-mint-dark/30 selection:text-ink-light">
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <TransitionProvider>{children}</TransitionProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

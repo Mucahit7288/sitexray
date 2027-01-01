@@ -1,17 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowRight, CheckCircle2, Globe, Loader2, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { DiagnosticStage } from "@/components/landing/DiagnosticStage";
 import { TactileButton } from "@/components/motion/TactileButton";
+import {
+  TransitionLink,
+  usePageTransition,
+} from "@/components/motion/TransitionProvider";
 import { siteConfig } from "@/config/site";
 
 export function ScannerHero() {
   const { locale, dict } = useLanguage();
-  const router = useRouter();
+  const { navigateWithTransition } = usePageTransition();
   const [urlInput, setUrlInput] = useState("");
   const [isScanning, setIsScanning] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
@@ -54,7 +56,7 @@ export function ScannerHero() {
       }
 
       setStepIndex(dict.landing.scanSteps.length - 1);
-      router.push(`/report/${payload.id}`);
+      navigateWithTransition(`/report/${payload.id}`, "slide-curtain");
     } catch {
       setErrorMsg("Network error while contacting /api/scan.");
       setIsScanning(false);
@@ -173,15 +175,16 @@ export function ScannerHero() {
                 {dict.landing.trySampleLabel}
               </span>
               {siteConfig.sampleReports.map((sample) => (
-                <Link
+                <TransitionLink
                   key={sample.id}
                   href={`/report/${sample.id}`}
+                  variant="slide-curtain"
                   className="inline-flex items-center gap-2 min-h-[38px] px-3 py-1.5 rounded-md border border-obsidian-line bg-obsidian-surface hover:border-mint-dark/60 text-xs font-mono text-ink-dark transition-colors"
                 >
                   <span>{sample.label[locale]}</span>
                   <span className="text-muted-dark">· {sample.score}/100</span>
                   <ArrowRight className="w-3 h-3 text-mint-dark" />
-                </Link>
+                </TransitionLink>
               ))}
             </div>
 

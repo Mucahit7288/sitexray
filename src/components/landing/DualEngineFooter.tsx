@@ -1,11 +1,11 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { Check, Github, ScanLine } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { Reveal } from "@/components/motion/Reveal";
 import { TactileButton } from "@/components/motion/TactileButton";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { siteConfig } from "@/config/site";
 
 export function DualEngineFooter() {
@@ -55,7 +55,11 @@ export function DualEngineFooter() {
 
                   <div className="pt-4 border-t border-hairline">
                     {idx === 0 ? (
-                      <TactileButton href="/report/sample-clinic" variant="obsidian">
+                      <TactileButton
+                        href="/report/sample-clinic"
+                        transitionVariant="slide-curtain"
+                        variant="obsidian"
+                      >
                         {dict.common.sampleReport}
                       </TactileButton>
                     ) : (
@@ -81,13 +85,14 @@ export function DualEngineFooter() {
       <footer className="bg-obsidian text-muted-dark">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-2">
-            <Link
+            <TransitionLink
               href="/"
+              variant="aperture-home"
               className="inline-flex items-center gap-2 text-ink-dark font-semibold text-sm"
             >
               <ScanLine className="w-4 h-4 text-mint-dark" />
               <span>SiteXray</span>
-            </Link>
+            </TransitionLink>
             <p className="text-xs leading-relaxed max-w-md text-muted-dark">
               {dict.landing.footerNote}
             </p>
@@ -95,18 +100,20 @@ export function DualEngineFooter() {
 
           <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
             <span className="text-muted-dark/80">{dict.landing.footerOpenCore}</span>
-            <Link
+            <TransitionLink
               href="/report/sample-clinic"
+              variant="slide-curtain"
               className="text-mint-dark hover:underline min-h-[36px] inline-flex items-center"
             >
               sample-clinic
-            </Link>
-            <Link
+            </TransitionLink>
+            <TransitionLink
               href="/report/sample-hotel"
+              variant="slide-curtain"
               className="text-mint-dark hover:underline min-h-[36px] inline-flex items-center"
             >
               sample-hotel
-            </Link>
+            </TransitionLink>
             <a
               href={siteConfig.githubUrl}
               target="_blank"
