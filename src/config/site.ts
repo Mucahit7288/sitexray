@@ -6,8 +6,8 @@ export const siteConfig = {
   },
   url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
   contact: {
-    email: "hello@sitexray.dev",
-    whatsappNumber: "905551234567",
+    email: "Mucahit7288@gmail.com",
+    whatsappNumber: "905511348473",
     defaultSenderName: "SiteXray Studio",
     defaultSenderRole: {
       en: "Web Conversion & Engineering",
