@@ -60,7 +60,8 @@ Synthesized from live Awwwards benchmarks:
    - `scorer.ts` — Deterministic 0–100 rubric across 4 categories with bilingual evidence-backed findings.
    - `ai-teardown.ts` — `@google/genai` (`interactions.create`, `gemini-helium`, structured JSON schema) with Zod validation and deterministic fallback.
    - `outreach.ts` — Bilingual WhatsApp & Cold Email pitch generator.
-   - `store.ts` & `rate-limit.ts` — File-backed JSON store (`.data/reports/`) + in-memory cache + IP sliding-window limiter.
+   - `store.ts` & `rate-limit.ts` — Pluggable persistent store (**Upstash Redis / Vercel KV** → **Supabase Postgres** → local `.data/reports/` or `/tmp` fallback) + in-memory cache + IP sliding-window limiter.
+   - `GET /api/health` — Boolean capability & active storage driver health check (zero secrets exposed).
 4. **Bilingual Support (`EN` / `TR`)**
    - Instant client-side `EN / TR` switcher persisted in `localStorage` and supported via `?lang=tr|en`.
 

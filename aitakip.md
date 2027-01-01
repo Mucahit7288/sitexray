@@ -33,14 +33,16 @@
 - `feat/report-chapter-flow-plain-copy` — Restructured `/report/[id]` into 3 spacious sequential chapters + plain client-friendly TR/EN findings (`65b5252`)
 - `feat/motion-transitions-scrollable-preview` — Added 4 distinct transitions (`xray-shutter`, `slide-curtain`, `aperture-home`, `EN↔TR` circular wave ripple) + scrollable full-page Desktop/Mobile/Compare Before & After previews (`6b95bc1`)
 - `chore/update-contact-config` — Configured real WhatsApp (`+90 551 134 84 73`) and Gmail (`Mucahit7288@gmail.com`) in `src/config/site.ts`; prepared gitignored `.env.local` (`88aa770`)
-- `feat/client-view-og-luxury-themes` — Added Client View (`?view=client`) vs. Sales Mode separation (`ClientCtaBand`), dynamic `1200×630` WhatsApp/LinkedIn OG PNG (`/report/[id]/opengraph-image`), and 3 Luxury Themes (`Aydınlık Editoryal`, `Koyu Lüks`, `Sıcak Butik`)
+- `feat/client-view-og-luxury-themes` — Added Client View (`?view=client`), dynamic `1200×630` OG PNG, and 3 Luxury Themes (`72c0d38`)
+- `feat/vercel-persistent-storage` — Added pluggable Upstash Redis / Vercel KV + Supabase Postgres adapters (`store.ts`, `supabase/schema.sql`), `vercel.json`, `metadataBase`, `maxDuration=30`, and `GET /api/health`
 
 ## Verification Results
 
-- `.env.local` verified (`GEMINI_API_KEY` len=53, `PAGESPEED_API_KEY` len=39, `NEXT_PUBLIC_SITE_URL` set — strictly gitignored, never committed).
+- `.env.local` verified (`GEMINI_API_KEY` & `PAGESPEED_API_KEY` active — strictly gitignored, never committed).
+- `GET /api/health` → `200 {"ok":true,"service":"sitexray","storage":"local-fs","capabilities":{"gemini":true,"pagespeed":true},"siteUrl":"http://localhost:3000"}`
 - `npx.cmd tsc --noEmit` → **0 errors**
-- `npm.cmd test` → **3/3 files, 12/12 tests passed** (includes `?view=client&lang=` outreach URL assertions)
-- `npm.cmd run build` → **clean production build** (`/` 8.72 kB, `/report/[id]` 17.2 kB, `/report/[id]/opengraph-image` 131 B)
+- `npm.cmd test` → **4/4 files, 16/16 tests passed** (includes Upstash Redis & Supabase PostgREST round-trip tests)
+- `npm.cmd run build` → **clean production build** (`/` 8.81 kB, `/report/[id]` 17.2 kB, `/api/health`, `/report/[id]/opengraph-image`)
 - **Dynamic OG PNG (`GET /report/sample-clinic/opengraph-image`):** `HTTP 200`, `image/png`, `69,868` bytes, valid PNG magic `89504e47`.
 - **Live Browser — Client View & Luxury Themes (`1440×900` & `390×844`):**
   - `0` console errors, `0px` horizontal overflow across Desktop & Mobile.

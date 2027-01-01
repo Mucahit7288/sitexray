@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { TransitionProvider } from "@/components/motion/TransitionProvider";
+import { getPublicSiteUrl } from "@/config/site";
 import "./globals.css";
 
 const instrumentSerif = Instrument_Serif({
@@ -25,6 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getPublicSiteUrl()),
   title: "SiteXray — Evidence-Backed Website Teardown & Live Hero Redesign",
   description:
     "Paste any business website URL to inspect monospace DOM & server telemetry, score conversion leaks, preview a live redesigned Hero, and copy ready-to-send WhatsApp or Email outreach pitches.",

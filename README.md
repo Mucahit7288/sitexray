@@ -55,7 +55,16 @@ Open [http://localhost:3000](http://localhost:3000).
 | :--- | :--- |
 | `GEMINI_API_KEY` | Enables Gemini `gemini-helium` structured teardown & Hero copy (deterministic fallback if unset). |
 | `PAGESPEED_API_KEY` | Enables live Google PageSpeed Insights v5 mobile vitals (transparent HTTP-telemetry estimate if unset). |
-| `NEXT_PUBLIC_SITE_URL` | Base URL embedded in generated WhatsApp/Email outreach links (default `http://localhost:3000`). |
+| `NEXT_PUBLIC_SITE_URL` | Base URL embedded in generated WhatsApp/Email outreach links and OpenGraph metadata (auto-resolves Vercel URL if unset). |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Persistent report storage on Vercel (also supports `KV_REST_API_URL` / `KV_REST_API_TOKEN` from Vercel Storage). |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | Alternative Postgres report storage (run `supabase/schema.sql` once in SQL Editor). |
+
+## Deploy to Vercel (3 Steps)
+
+1. Import **`Mucahit7288/sitexray`** at [vercel.com/new](https://vercel.com/new/import?s=https://github.com/Mucahit7288/sitexray).
+2. Add `GEMINI_API_KEY` and `PAGESPEED_API_KEY` in **Environment Variables**, then click **Deploy**.
+3. Open **Storage → Create Database → Upstash Redis** (free tier) and **Redeploy** so scanned reports persist across serverless cold starts for 90 days (or set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` after running [supabase/schema.sql](supabase/schema.sql)).
+4. Verify live status at `https://<your-domain>/api/health` (`storage`, `capabilities.gemini`, `capabilities.pagespeed`).
 
 ## Verification
 

@@ -1,10 +1,21 @@
+export function getPublicSiteUrl(): string {
+  const raw =
+    process.env.NEXT_PUBLIC_SITE_URL?.trim() ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim()}`
+      : "") ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL.trim()}` : "") ||
+    "http://localhost:3000";
+  return raw.replace(/\/+$/, "");
+}
+
 export const siteConfig = {
   name: "SiteXray",
   tagline: {
     en: "Evidence-backed website teardown & live Hero redesign.",
     tr: "Kanıtlı web sitesi analizi ve canlı Hero yeniden tasarımı.",
   },
-  url: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
+  url: getPublicSiteUrl(),
   contact: {
     email: "Mucahit7288@gmail.com",
     whatsappNumber: "905511348473",
