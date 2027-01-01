@@ -73,8 +73,8 @@ export function EvidencePanel({
       <div className="rounded-lg border border-hairline bg-surface overflow-hidden print-break-inside-avoid print-surface">
         <div className="px-5 py-4 border-b border-hairline flex items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink-light inline-flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-mint-light" />
+            <h2 className="text-base font-semibold tracking-[-0.015em] text-ink-light flex items-start gap-2 leading-snug">
+              <Terminal className="w-4 h-4 text-mint-light shrink-0 mt-0.5" />
               <span>{dict.report.evidenceTitle}</span>
             </h2>
             <p className="text-xs text-muted-light mt-1">

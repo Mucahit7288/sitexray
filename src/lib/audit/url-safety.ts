@@ -126,26 +126,38 @@ export async function assertPublicDnsResolution(hostname: string): Promise<strin
     return [cleanHost];
   }
 
-  let records: { address: string; family: number }[];
+  const addresses: string[] = [];
   try {
-    records = await dns.lookup(cleanHost, { all: true, verbatim: true });
+    const records = await dns.lookup(cleanHost, { all: true, verbatim: true });
+    for (const r of records) {
+      if (r.address) addresses.push(r.address);
+    }
   } catch {
+    // Fallback to c-ares resolve4/resolve6 when OS getaddrinfo fails on Windows/Node
+  }
+
+  if (addresses.length === 0) {
+    const [v4, v6] = await Promise.allSettled([
+      dns.resolve4(cleanHost),
+      dns.resolve6(cleanHost),
+    ]);
+    if (v4.status === "fulfilled") addresses.push(...v4.value);
+    if (v6.status === "fulfilled") addresses.push(...v6.value);
+  }
+
+  if (addresses.length === 0) {
     throw new UnsafeUrlError(`Could not resolve DNS for ${cleanHost}.`);
   }
 
-  if (!records || records.length === 0) {
-    throw new UnsafeUrlError(`No DNS records found for ${cleanHost}.`);
-  }
-
-  for (const record of records) {
-    if (isPrivateOrReservedIp(record.address)) {
+  for (const address of addresses) {
+    if (isPrivateOrReservedIp(address)) {
       throw new UnsafeUrlError(
-        `Blocked unsafe DNS resolution (${record.address}) for ${cleanHost}.`
+        `Blocked unsafe DNS resolution (${address}) for ${cleanHost}.`
       );
     }
   }
 
-  return records.map((r) => r.address);
+  return addresses;
 }
 
 export interface SafeFetchResult {
