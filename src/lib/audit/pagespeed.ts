@@ -66,6 +66,14 @@ export async function fetchPageSpeedMetrics(
       return buildFallbackMetrics(extracted);
     }
 
+    const rawShot = audits["final-screenshot"]?.details?.data;
+    const mobileScreenshotDataUrl =
+      typeof rawShot === "string" &&
+      rawShot.startsWith("data:image/") &&
+      rawShot.length < 90_000
+        ? rawShot
+        : null;
+
     return {
       source: "live",
       performanceScore: clamp(scoreRaw * 100, 0, 100),
@@ -76,6 +84,7 @@ export async function fetchPageSpeedMetrics(
         typeof audits["interaction-to-next-paint"]?.numericValue === "number"
           ? Math.round(audits["interaction-to-next-paint"].numericValue)
           : null,
+      mobileScreenshotDataUrl,
       note: {
         en: "Live Google PageSpeed Insights v5 (mobile Lighthouse run).",
         tr: "Canlı Google PageSpeed Insights v5 (mobil Lighthouse ölçümü).",

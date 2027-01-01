@@ -1,5 +1,6 @@
 import { siteConfig } from "@/config/site";
 import { buildOutreachDrafts } from "@/lib/audit/outreach";
+import { getFallbackSectorPhotos } from "@/lib/audit/sector";
 import type { AuditFinding, AuditReport } from "@/lib/audit/types";
 
 const clinicFindings: AuditFinding[] = [
@@ -163,10 +164,15 @@ const hotelFindings: AuditFinding[] = [
 function createSampleClinic(): AuditReport {
   const baseUrl = siteConfig.url.replace(/\/+$/, "");
   const reportUrl = `${baseUrl}/report/sample-clinic`;
+  const gallery = getFallbackSectorPhotos("clinic-medical");
+
   return {
     id: "sample-clinic",
     source: "sample",
     createdAt: "2027-01-01T14:20:00.000Z",
+    sector: "clinic-medical",
+    sectorLabel: { en: "Clinic & Healthcare", tr: "Klinik & Sağlık" },
+    heroStyle: "split-editorial",
     overallScore: 54,
     categories: [
       {
@@ -205,8 +211,8 @@ function createSampleClinic(): AuditReport {
         score: 72,
         status: "needs-work",
         metricSummary: {
-          en: "Secure lock OK · No business card",
-          tr: "Güvenli bağlantı · İşletme kartı yok",
+          en: "Secure lock OK · No share photo",
+          tr: "Güvenli bağlantı · Kapak fotosu yok",
         },
       },
     ],
@@ -247,6 +253,9 @@ function createSampleClinic(): AuditReport {
         "Welcome to Aura Dental. We provide modern dental treatments with experienced specialists in a comfortable clinic environment.",
       brandName: "Aura Dental & Implant Studio",
       accentColorHex: "#0B7A4B",
+      logoUrl: "",
+      galleryImages: gallery,
+      isLikelySpaShell: false,
       serverHeaders: {
         "content-type": "text/html; charset=UTF-8",
         "content-encoding": "gzip",
@@ -262,6 +271,12 @@ function createSampleClinic(): AuditReport {
         "conversion: buttons=2 forms=1 tel=false mailto=true whatsapp=false",
         "trust: https=true schema_ld_json=false og_image=false favicon=true",
       ],
+    },
+    media: {
+      logoUrl: "",
+      galleryImages: gallery,
+      desktopScreenshotUrl: null,
+      mobileScreenshotDataUrl: null,
     },
     pageSpeed: {
       source: "fallback",
@@ -312,8 +327,31 @@ function createSampleClinic(): AuditReport {
         },
         capabilities: [
           { en: "Direct WhatsApp booking", tr: "Tek dokunuş WhatsApp randevu" },
-          { en: "Clear first-screen offer", tr: "İlk ekranda net uzmanlık mesajı" },
-          { en: "Fast mobile experience", tr: "Telefonda hızlı açılış deneyimi" },
+          { en: "Digital 3D smile planning", tr: "Dijital 3D gülüş planlama" },
+          { en: "Calm boutique clinic rooms", tr: "Sakin ve modern klinik odalar" },
+        ],
+        sectionCards: [
+          {
+            title: { en: "Implant & Aesthetic Care", tr: "İmplant & Estetik Tedaviler" },
+            description: {
+              en: "Personalized restorative and cosmetic dentistry planned digitally for natural comfort.",
+              tr: "Doğal görünüm ve konfor için dijital olarak planlanan implant ve estetik uygulamalar.",
+            },
+          },
+          {
+            title: { en: "Specialist Dental Team", tr: "Uzman Hekim Kadrosu" },
+            description: {
+              en: "Transparent consultations with experienced doctors guiding every step calmly.",
+              tr: "Her adımda açık iletişim kuran deneyimli diş hekimleriyle birebir muayene.",
+            },
+          },
+          {
+            title: { en: "Easy Clinic Appointments", tr: "Kolay Randevu & Ulaşım" },
+            description: {
+              en: "Schedule your visit in seconds via WhatsApp or a direct phone call.",
+              tr: "WhatsApp veya tek tıkla arama üzerinden saniyeler içinde randevu planlayın.",
+            },
+          },
         ],
       },
     },
@@ -330,10 +368,15 @@ function createSampleClinic(): AuditReport {
 function createSampleHotel(): AuditReport {
   const baseUrl = siteConfig.url.replace(/\/+$/, "");
   const reportUrl = `${baseUrl}/report/sample-hotel`;
+  const gallery = getFallbackSectorPhotos("hotel-hospitality");
+
   return {
     id: "sample-hotel",
     source: "sample",
     createdAt: "2027-01-01T15:10:00.000Z",
+    sector: "hotel-hospitality",
+    sectorLabel: { en: "Hotel & Hospitality", tr: "Otel & Konaklama" },
+    heroStyle: "fullbleed",
     overallScore: 62,
     categories: [
       {
@@ -414,6 +457,9 @@ function createSampleHotel(): AuditReport {
         "Bosphorus Terrace welcomes travelers to a calm boutique stay minutes from the waterfront promenade.",
       brandName: "Bosphorus Terrace",
       accentColorHex: "#1E5B6B",
+      logoUrl: "",
+      galleryImages: gallery,
+      isLikelySpaShell: false,
       serverHeaders: {
         "content-type": "text/html; charset=UTF-8",
         "content-encoding": "br",
@@ -429,6 +475,12 @@ function createSampleHotel(): AuditReport {
         "conversion: buttons=4 forms=1 tel=true mailto=true whatsapp=false",
         "trust: https=true schema_ld_json=false og_image=false favicon=true",
       ],
+    },
+    media: {
+      logoUrl: "",
+      galleryImages: gallery,
+      desktopScreenshotUrl: null,
+      mobileScreenshotDataUrl: null,
     },
     pageSpeed: {
       source: "fallback",
@@ -478,9 +530,32 @@ function createSampleHotel(): AuditReport {
           tr: "WhatsApp Resepsiyon",
         },
         capabilities: [
-          { en: "Fast roaming-friendly load", tr: "Mobil ağ dostu hızlı açılış" },
+          { en: "Sea-view private terraces", tr: "Deniz manzaralı özel teras" },
           { en: "Direct concierge WhatsApp", tr: "Doğrudan WhatsApp resepsiyon" },
-          { en: "Attractive link share cards", tr: "Şık WhatsApp paylaşım kartı" },
+          { en: "Seasonal rooftop breakfast", tr: "Terasta mevsimsel kahvaltı" },
+        ],
+        sectionCards: [
+          {
+            title: { en: "Sea-View Suites", tr: "Deniz Manzaralı Süitler" },
+            description: {
+              en: "Quiet waterfront rooms dressed in natural linen, warm oak, and panoramic windows.",
+              tr: "Doğal keten, sıcak ahşap ve geniş manzara pencereleriyle sakin süitler.",
+            },
+          },
+          {
+            title: { en: "Rooftop Dining", tr: "Teras & Kahvaltı" },
+            description: {
+              en: "Slow mornings with artisanal breakfast overlooking the Bosphorus skyline.",
+              tr: "Boğaz silüetine karşı keyifli sabah kahvaltıları ve gün batımı içecekleri.",
+            },
+          },
+          {
+            title: { en: "Waterfront Location", tr: "Sahil Konumu" },
+            description: {
+              en: "Steps from ferries, galleries, and quiet neighborhood cafes.",
+              tr: "Vapur iskelesi, galeriler ve seçkin kafelere sadece birkaç dakika mesafede.",
+            },
+          },
         ],
       },
     },

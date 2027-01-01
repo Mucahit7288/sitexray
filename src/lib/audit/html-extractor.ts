@@ -11,6 +11,51 @@ function isValidHex(color: string): boolean {
   return /^#[0-9a-f]{6}$/i.test(color.trim());
 }
 
+function resolveHttpUrl(raw: string | undefined, baseUrl: string): string {
+  if (!raw) return "";
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("data:") || trimmed.startsWith("blob:")) {
+    return "";
+  }
+  try {
+    const resolved = new URL(trimmed, baseUrl);
+    if (resolved.protocol !== "http:" && resolved.protocol !== "https:") {
+      return "";
+    }
+    return resolved.toString();
+  } catch {
+    return "";
+  }
+}
+
+function pickBestSrcsetUrl(srcset: string | undefined, baseUrl: string): string {
+  if (!srcset) return "";
+  const candidates = srcset
+    .split(",")
+    .map((part) => part.trim().split(/\s+/))
+    .map(([url, desc]) => {
+      const width = desc && desc.endsWith("w") ? Number.parseInt(desc, 10) : 0;
+      return { url: resolveHttpUrl(url, baseUrl), width: Number.isFinite(width) ? width : 0 };
+    })
+    .filter((c) => c.url);
+  if (candidates.length === 0) return "";
+  candidates.sort((a, b) => b.width - a.width);
+  return candidates[0].url;
+}
+
+function isLowValueImageUrl(url: string): boolean {
+  const lower = url.toLowerCase();
+  if (/\.(svg|ico)(\?|$)/.test(lower)) return true;
+  if (
+    /(logo|icon|favicon|avatar|emoji|pixel|tracker|spinner|loader|badge|flag|sprite|1x1|blank|placeholder|whatsapp|facebook|instagram|twitter|tiktok|youtube-icon|linkedin|pinterest)/.test(
+      lower
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 function extractBrandName(title: string, ogSiteName: string, domain: string): string {
   if (ogSiteName && ogSiteName.trim().length >= 2 && ogSiteName.trim().length <= 42) {
     return cleanText(ogSiteName, 42);
@@ -27,7 +72,10 @@ function extractBrandName(title: string, ogSiteName: string, domain: string): st
 
 function extractAccentColor($: cheerio.CheerioAPI, html: string): string {
   const themeColor = ($('meta[name="theme-color"]').attr("content") || "").trim();
-  if (isValidHex(themeColor) && !["#ffffff", "#000000", "#f7f9f8", "#090e11"].includes(themeColor.toLowerCase())) {
+  if (
+    isValidHex(themeColor) &&
+    !["#ffffff", "#000000", "#f7f9f8", "#090e11"].includes(themeColor.toLowerCase())
+  ) {
     return themeColor.toUpperCase();
   }
 
@@ -36,7 +84,9 @@ function extractAccentColor($: cheerio.CheerioAPI, html: string): string {
     return msTile.toUpperCase();
   }
 
-  const styleMatches = html.match(/--(?:accent|primary|brand)[^:]{0,24}:\s*(#[0-9a-fA-F]{6})/i);
+  const styleMatches = html.match(
+    /--(?:accent|primary|brand)[^:]{0,24}:\s*(#[0-9a-fA-F]{6})/i
+  );
   if (styleMatches && styleMatches[1] && isValidHex(styleMatches[1])) {
     const candidate = styleMatches[1].toUpperCase();
     if (candidate !== "#FFFFFF" && candidate !== "#000000") {
@@ -45,6 +95,94 @@ function extractAccentColor($: cheerio.CheerioAPI, html: string): string {
   }
 
   return "#0B7A4B";
+}
+
+function extractLogoUrl($: cheerio.CheerioAPI, baseUrl: string): string {
+  const selectors = [
+    'img[class*="logo" i]',
+    'img[alt*="logo" i]',
+    'a[class*="logo" i] img',
+    '[class*="brand" i] img',
+    "header img",
+  ];
+  for (const sel of selectors) {
+    const imgs = $(sel);
+    for (let i = 0; i < imgs.length; i++) {
+      const el = imgs.eq(i);
+      const raw =
+        el.attr("src") || el.attr("data-src") || el.attr("data-lazy-src") || "";
+      const url = resolveHttpUrl(raw, baseUrl);
+      if (url && !url.toLowerCase().includes("pixel")) {
+        return url;
+      }
+    }
+  }
+  return "";
+}
+
+function extractGalleryImages(
+  $: cheerio.CheerioAPI,
+  baseUrl: string,
+  logoUrl: string,
+  ogImage: string
+): string[] {
+  const priority: string[] = [];
+  const regular: string[] = [];
+  const seen = new Set<string>();
+
+  const pushCandidate = (rawUrl: string, highPriority: boolean) => {
+    const resolved = resolveHttpUrl(rawUrl, baseUrl);
+    if (!resolved) return;
+    if (logoUrl && resolved === logoUrl) return;
+    if (seen.has(resolved)) return;
+    if (isLowValueImageUrl(resolved)) return;
+    seen.add(resolved);
+    if (highPriority) priority.push(resolved);
+    else regular.push(resolved);
+  };
+
+  if (ogImage) {
+    pushCandidate(ogImage, true);
+  }
+
+  $("img").each((_, el) => {
+    const $el = $(el);
+    const widthAttr = Number.parseInt($el.attr("width") || "0", 10);
+    const heightAttr = Number.parseInt($el.attr("height") || "0", 10);
+    if (
+      (widthAttr > 0 && widthAttr < 120) ||
+      (heightAttr > 0 && heightAttr < 90)
+    ) {
+      return;
+    }
+
+    const srcsetBest =
+      pickBestSrcsetUrl($el.attr("srcset"), baseUrl) ||
+      pickBestSrcsetUrl($el.attr("data-srcset"), baseUrl);
+    const directSrc =
+      $el.attr("data-src") ||
+      $el.attr("data-lazy-src") ||
+      $el.attr("data-original") ||
+      $el.attr("src") ||
+      "";
+    const candidate = srcsetBest || directSrc;
+    if (!candidate) return;
+
+    const hint = `${$el.attr("class") || ""} ${$el.attr("alt") || ""} ${candidate}`.toLowerCase();
+    const isHeroLike = /(slider|hero|banner|carousel|cover|featured|main|slide)/.test(hint);
+    pushCandidate(candidate, isHeroLike);
+  });
+
+  // Also check inline background-image URLs
+  $('[style*="background-image"]').each((_, el) => {
+    const style = $(el).attr("style") || "";
+    const match = style.match(/background-image\s*:\s*url\((['"]?)([^'")]+)\1\)/i);
+    if (match && match[2]) {
+      pushCandidate(match[2], true);
+    }
+  });
+
+  return [...priority, ...regular].slice(0, 6);
 }
 
 export interface ExtractInput {
@@ -71,7 +209,10 @@ export function extractSiteData(input: ExtractInput): ExtractedSiteData {
   );
   const ogSiteName = $('meta[property="og:site_name"]').attr("content") || "";
   const ogTitle = cleanText($('meta[property="og:title"]').attr("content") || "", 120);
-  const ogImage = ($('meta[property="og:image"]').attr("content") || "").trim();
+  const ogImage = resolveHttpUrl(
+    $('meta[property="og:image"]').attr("content"),
+    input.finalUrl
+  );
   const viewportMeta = ($('meta[name="viewport"]').attr("content") || "").trim();
   const langAttr = ($("html").attr("lang") || "").trim();
   const canonicalUrl = ($('link[rel="canonical"]').attr("href") || "").trim();
@@ -119,7 +260,8 @@ export function extractSiteData(input: ExtractInput): ExtractedSiteData {
   const ctaSet = new Set<string>();
 
   const ctaPattern =
-    /(book|contact|call|quote|demo|start|free|get|reserve|appointment|schedule|randevu|teklif|iletişim|ara|hemen|başla|whatsapp|rezervasyon)/i;
+    /(book|contact|call|quote|demo|start|free|get|reserve|appointment|schedule|menu|menü|shop|store|mağaza|ürün|şube|franchise|order|sipariş|randevu|teklif|iletişim|ara|hemen|başla|whatsapp|rezervasyon)/i;
+  const socialNoisePattern = /^(facebook|instagram|twitter|x|youtube|tiktok|linkedin|pinterest)$/i;
 
   $("a[href]").each((_, el) => {
     const href = ($(el).attr("href") || "").trim().toLowerCase();
@@ -133,14 +275,25 @@ export function extractSiteData(input: ExtractInput): ExtractedSiteData {
       hasWhatsAppLink = true;
     }
     const text = cleanText($(el).text(), 40);
-    if (text && text.length >= 2 && ctaPattern.test(text) && ctaSet.size < 6) {
+    if (
+      text &&
+      text.length >= 2 &&
+      !socialNoisePattern.test(text) &&
+      ctaPattern.test(text) &&
+      ctaSet.size < 6
+    ) {
       ctaSet.add(text);
     }
   });
 
   $("button, input[type='submit']").each((_, el) => {
     const text = cleanText($(el).text() || $(el).attr("value") || "", 40);
-    if (text && text.length >= 2 && ctaSet.size < 6) {
+    if (
+      text &&
+      text.length >= 2 &&
+      !socialNoisePattern.test(text) &&
+      ctaSet.size < 6
+    ) {
       ctaSet.add(text);
     }
   });
@@ -149,7 +302,13 @@ export function extractSiteData(input: ExtractInput): ExtractedSiteData {
   $("header nav a, nav a, header a").each((_, el) => {
     if (navSet.size >= 5) return;
     const text = cleanText($(el).text(), 22);
-    if (text && text.length >= 2 && text.length <= 20 && !/^https?:/.test(text)) {
+    if (
+      text &&
+      text.length >= 2 &&
+      text.length <= 20 &&
+      !/^https?:/.test(text) &&
+      !socialNoisePattern.test(text)
+    ) {
       navSet.add(text);
     }
   });
@@ -161,13 +320,17 @@ export function extractSiteData(input: ExtractInput): ExtractedSiteData {
 
   const brandName = extractBrandName(title, ogSiteName, domain);
   const accentColorHex = extractAccentColor($, input.html);
+  const logoUrl = extractLogoUrl($, input.finalUrl);
+  const galleryImages = extractGalleryImages($, input.finalUrl, logoUrl, ogImage);
+  const isLikelySpaShell = scriptsCount >= 20 && h1s.length === 0 && wordCount < 250;
 
   const domEvidenceSnippets = [
     `<title>${title || "(missing)"}</title>`,
     `<h1>${h1s[0] || "(MISSING H1)"}</h1>  // count=${h1s.length}`,
     `<meta name="viewport" content="${viewportMeta || "(missing)"}">`,
     `<html lang="${langAttr || "(missing)"}">  canonical=${canonicalUrl ? "yes" : "no"}`,
-    `images: total=${imagesTotal} missing_alt=${imagesMissingAlt} | scripts=${scriptsCount} css=${stylesheetsCount}`,
+    `images: total=${imagesTotal} missing_alt=${imagesMissingAlt} extracted_gallery=${galleryImages.length} logo=${Boolean(logoUrl)}`,
+    `assets: scripts=${scriptsCount} css=${stylesheetsCount} spa_shell=${isLikelySpaShell}`,
     `conversion: buttons=${buttonsCount} forms=${formsCount} tel=${hasPhoneLink} mailto=${hasEmailLink} whatsapp=${hasWhatsAppLink}`,
     `trust: https=${hasHttps} schema_ld_json=${hasSchemaOrg} og_image=${Boolean(ogImage)} favicon=${hasFavicon}`,
   ];
@@ -207,6 +370,9 @@ export function extractSiteData(input: ExtractInput): ExtractedSiteData {
     heroSnippet,
     brandName,
     accentColorHex,
+    logoUrl,
+    galleryImages,
+    isLikelySpaShell,
     serverHeaders: input.headers,
     domEvidenceSnippets,
   };

@@ -26,8 +26,10 @@ describe("html-extractor", () => {
             <h1>Precision Dental Care in Istanbul</h1>
             <h2>Core Services</h2>
             <p>Book your digital consultation directly with our specialist team.</p>
-            <img src="/a.jpg" alt="Treatment room" />
-            <img src="/b.jpg" />
+            <img src="/logo.png" class="site-logo" alt="Klinik Nova logo" />
+            <img src="/uploads/clinic-room-hero.webp" class="hero-slider" alt="Treatment room" />
+            <img src="/uploads/team-photo.webp" />
+            <img src="/icons/pixel.gif" width="1" height="1" />
             <a href="https://wa.me/905551112233">WhatsApp Booking</a>
             <a href="tel:+902121112233">Call Clinic</a>
             <a href="mailto:hi@kliniknova.example">Email</a>
@@ -50,8 +52,15 @@ describe("html-extractor", () => {
     expect(result.brandName).toBe("Klinik Nova");
     expect(result.accentColorHex).toBe("#12684C");
     expect(result.h1s).toEqual(["Precision Dental Care in Istanbul"]);
-    expect(result.imagesTotal).toBe(2);
-    expect(result.imagesMissingAlt).toBe(1);
+    expect(result.imagesTotal).toBe(4);
+    expect(result.imagesMissingAlt).toBe(2);
+    expect(result.logoUrl).toBe("https://kliniknova.example/logo.png");
+    expect(result.galleryImages).toContain(
+      "https://kliniknova.example/uploads/clinic-room-hero.webp"
+    );
+    expect(result.galleryImages).not.toContain(
+      "https://kliniknova.example/icons/pixel.gif"
+    );
     expect(result.hasWhatsAppLink).toBe(true);
     expect(result.hasPhoneLink).toBe(true);
     expect(result.hasEmailLink).toBe(true);

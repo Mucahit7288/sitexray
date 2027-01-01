@@ -1,3 +1,7 @@
+import type { SiteSector } from "./sector";
+
+export type { SiteSector };
+
 export type CategoryKey = "performance" | "mobile" | "conversion" | "seo";
 
 export type Severity = "critical" | "high" | "quick-win";
@@ -61,6 +65,9 @@ export interface ExtractedSiteData {
   heroSnippet: string;
   brandName: string;
   accentColorHex: string;
+  logoUrl: string;
+  galleryImages: string[];
+  isLikelySpaShell: boolean;
   serverHeaders: Record<string, string>;
   domEvidenceSnippets: string[];
 }
@@ -72,7 +79,13 @@ export interface PageSpeedMetrics {
   cls: number;
   inpMs: number | null;
   fcpMs: number;
+  mobileScreenshotDataUrl?: string | null;
   note: BilingualText;
+}
+
+export interface HeroSectionCard {
+  title: BilingualText;
+  description: BilingualText;
 }
 
 export interface HeroBlueprint {
@@ -86,6 +99,7 @@ export interface HeroBlueprint {
   primaryCta: BilingualText;
   secondaryCta: BilingualText;
   capabilities: BilingualText[];
+  sectionCards: HeroSectionCard[];
 }
 
 export interface TeardownOutput {
@@ -101,14 +115,25 @@ export interface OutreachDraft {
   emailBody: string;
 }
 
+export interface ReportMedia {
+  logoUrl: string;
+  galleryImages: string[];
+  desktopScreenshotUrl: string | null;
+  mobileScreenshotDataUrl: string | null;
+}
+
 export interface AuditReport {
   id: string;
   source: "live" | "sample";
   createdAt: string;
+  sector: SiteSector;
+  sectorLabel: BilingualText;
+  heroStyle: "fullbleed" | "split-editorial";
   overallScore: number;
   categories: CategoryScore[];
   findings: AuditFinding[];
   extracted: ExtractedSiteData;
+  media: ReportMedia;
   pageSpeed: PageSpeedMetrics;
   teardown: TeardownOutput;
   outreach: {

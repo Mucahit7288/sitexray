@@ -8,6 +8,8 @@ import { extractSiteData } from "./html-extractor";
 import { buildOutreachDrafts } from "./outreach";
 import { buildFallbackMetrics, fetchPageSpeedMetrics } from "./pagespeed";
 import { scoreAudit } from "./scorer";
+import { captureDesktopScreenshot } from "./screenshot";
+import { detectSiteSector } from "./sector";
 import { saveReport } from "./store";
 import type { AuditReport } from "./types";
 import { normalizeAndValidateUrl, safeFetchHtml } from "./url-safety";
@@ -39,18 +41,24 @@ export async function runSiteAudit(
     html: fetchRes.html,
   });
 
-  // Compute fast preliminary findings so PageSpeed & Gemini run in parallel
-  const prelim = scoreAudit(extracted, buildFallbackMetrics(extracted));
+  const sectorInfo = detectSiteSector(extracted);
+  const prelim = scoreAudit(extracted, buildFallbackMetrics(extracted), sectorInfo);
 
-  const [pageSpeed, initialTeardown] = await Promise.all([
+  // Run PageSpeed (with mobile screenshot), Desktop live screenshot, and Brand-Voice AI in parallel
+  const [pageSpeed, desktopScreenshotUrl, initialTeardown] = await Promise.all([
     fetchPageSpeedMetrics(extracted),
-    generateTeardown(extracted, prelim.overallScore, prelim.findings),
+    captureDesktopScreenshot(extracted.finalUrl),
+    generateTeardown(extracted, sectorInfo, prelim.overallScore, prelim.findings),
   ]);
 
-  const { overallScore, categories, findings } = scoreAudit(extracted, pageSpeed);
+  const { overallScore, categories, findings } = scoreAudit(
+    extracted,
+    pageSpeed,
+    sectorInfo
+  );
   const teardown =
     initialTeardown.source === "deterministic"
-      ? buildDeterministicTeardown(extracted, overallScore, findings)
+      ? buildDeterministicTeardown(extracted, sectorInfo, overallScore, findings)
       : initialTeardown;
 
   const id = createReportId(extracted.domain);
@@ -69,10 +77,19 @@ export async function runSiteAudit(
     id,
     source: "live",
     createdAt: new Date().toISOString(),
+    sector: sectorInfo.sector,
+    sectorLabel: sectorInfo.label,
+    heroStyle: sectorInfo.heroStyle,
     overallScore,
     categories,
     findings,
     extracted,
+    media: {
+      logoUrl: extracted.logoUrl,
+      galleryImages: extracted.galleryImages,
+      desktopScreenshotUrl,
+      mobileScreenshotDataUrl: pageSpeed.mobileScreenshotDataUrl ?? null,
+    },
     pageSpeed,
     teardown,
     outreach,
