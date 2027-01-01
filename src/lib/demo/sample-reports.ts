@@ -9,17 +9,17 @@ const clinicFindings: AuditFinding[] = [
     severity: "critical",
     effort: "15m",
     title: {
-      en: "No primary <h1> headline above the fold",
-      tr: "İlk ekranda ana <h1> başlığı eksik",
+      en: "Visitors can't tell what you offer in the first 3 seconds",
+      tr: "Site açıldığında ne sunduğunuz ilk 3 saniyede anlaşılmıyor",
     },
     domEvidence: '<h1> count=0 · fallback <title>="Aura Dental | Home"',
     impact: {
-      en: "New patients decide in seconds whether you handle implants, veneers, or emergency care. Without an H1, the opening screen feels generic.",
-      tr: "Yeni hastalar implant, estetik diş veya acil bakım sunup sunmadığınıza saniyeler içinde karar verir. H1 olmadan ilk ekran belirsiz kalır.",
+      en: "New patients decide in seconds whether you handle implants, veneers, or routine care. Without a strong opening headline, the page feels generic.",
+      tr: "Yeni hastalar implant, estetik diş veya muayene için doğru yerde olup olmadıklarına ilk birkaç saniyede karar verir. Güçlü bir ana başlık olmadığı için ilk ekran belirsiz kalıyor.",
     },
     fix: {
-      en: "Place one clear H1 naming your specialty, neighborhood, and primary patient outcome directly in the hero.",
-      tr: "Hero bölümüne uzmanlığınızı, semtinizi ve temel hasta faydasını anlatan tek bir güçlü H1 başlığı ekleyin.",
+      en: "Put one clear headline at the top naming your dental specialty, city, and patient comfort promise.",
+      tr: "Açılış ekranının en üstüne uzmanlık alanınızı, şehrinizi ve hasta konforunu anlatan tek ve net bir başlık ekleyin.",
     },
   },
   {
@@ -28,17 +28,17 @@ const clinicFindings: AuditFinding[] = [
     severity: "critical",
     effort: "15m",
     title: {
-      en: "No direct WhatsApp or tap-to-call link detected",
-      tr: "Doğrudan WhatsApp veya tek tıkla arama linki yok",
+      en: "Mobile visitors can't message on WhatsApp or call in one tap",
+      tr: "Telefondan giren hastalar tek tıkla WhatsApp'tan yazıp arayamıyor",
     },
     domEvidence: "tel:=false · whatsapp=false · mailto=true",
     impact: {
-      en: "Clinic patients on mobile strongly prefer one-tap WhatsApp or phone booking over filling a multi-field contact form.",
-      tr: "Mobildeki klinik hastaları uzun form doldurmak yerine tek dokunuşla WhatsApp veya telefonla randevu almayı tercih eder.",
+      en: "Clinic patients on phones strongly prefer a quick WhatsApp message or call instead of filling out a contact form.",
+      tr: "Mobilden giren hastalar uzun iletişim formu doldurmak yerine tek dokunuşla WhatsApp'tan yazıp randevu almayı tercih ediyor.",
     },
     fix: {
-      en: "Add a prominent wa.me/ WhatsApp booking button and clickable tel: phone link in the header and hero.",
-      tr: "Üst menüye ve Hero alanına görünür bir wa.me/ WhatsApp randevu butonu ve tıklanabilir tel: telefon linki ekleyin.",
+      en: "Add a visible WhatsApp booking button and a clickable phone number right on the opening screen.",
+      tr: "Üst menüye ve açılış ekranına görünür bir WhatsApp randevu butonu ile dokununca arayan telefon numarası ekleyin.",
     },
   },
   {
@@ -47,17 +47,17 @@ const clinicFindings: AuditFinding[] = [
     severity: "high",
     effort: "1d",
     title: {
-      en: "Slow server response time (842ms TTFB)",
-      tr: "Yavaş sunucu yanıt süresi (842ms TTFB)",
+      en: "Your site loads slowly on mobile, causing visitors to leave early",
+      tr: "Site telefonda geç açılıyor, ziyaretçiler beklemeden çıkabiliyor",
     },
     domEvidence: "HTTP 200 · TTFB=842ms · html=186.4KB · encoding=gzip",
     impact: {
-      en: "Slow initial HTML responses increase mobile bounce rates from paid search and map listings.",
-      tr: "Yavaş ilk HTML yanıtı, reklam ve harita listelerinden gelen mobil ziyaretçilerin çıkış oranını artırır.",
+      en: "Slow opening pages make patients clicking from Google Ads or Maps hit the back button before reading about your doctors.",
+      tr: "Google aramalarından veya Haritalar'dan gelen hastalar sayfa geç açıldığı için doktorlarınızı bile görmeden geri çıkabiliyor.",
     },
     fix: {
-      en: "Enable edge/page caching and trim blocking scripts in the document head.",
-      tr: "Sayfa/edge önbelleklemesini açın ve <head> içindeki engelleyici scriptleri azaltın.",
+      en: "Turn on page caching and trim heavy background add-ons so the homepage opens sharply on mobile.",
+      tr: "Sayfa önbelleklemesini aktif edin ve ağır arka plan eklentilerini sadeleştirerek açılışı hızlandırın.",
     },
   },
   {
@@ -66,17 +66,17 @@ const clinicFindings: AuditFinding[] = [
     severity: "high",
     effort: "15m",
     title: {
-      en: "9 of 14 images missing alt text",
-      tr: "14 görselin 9 tanesinde alt metni eksik",
+      en: "9 of your 14 photos are invisible to Google search",
+      tr: "14 fotoğrafınızın 9 tanesi Google aramalarında tanımlı değil",
     },
     domEvidence: "<img> total=14 · missing_alt=9 (64%)",
     impact: {
-      en: "Reduces local image search visibility and leaves clinic photography unlabeled for screen readers.",
-      tr: "Yerel görsel arama görünürlüğünü düşürür ve klinik fotoğraflarını ekran okuyucular için tanımsız bırakır.",
+      en: "Unlabeled clinic and equipment photos miss local search visibility and leave visitors waiting on slow connections without context.",
+      tr: "Açıklamasız klinik ve ekipman fotoğrafları Google'da öne çıkma şansını azaltıyor.",
     },
     fix: {
-      en: "Add concise descriptive alt attributes for treatment room, doctor, and equipment photos.",
-      tr: "Tedavi odası, hekim ve ekipman fotoğraflarına kısa açıklayıcı alt metinleri ekleyin.",
+      en: "Add brief, natural descriptions to photos of your treatment rooms, dentists, and clinic environment.",
+      tr: "Tedavi odası, hekim ve klinik fotoğraflarına kısa, anlaşılır açıklamalar ekleyin.",
     },
   },
   {
@@ -85,17 +85,17 @@ const clinicFindings: AuditFinding[] = [
     severity: "quick-win",
     effort: "1h",
     title: {
-      en: "No Schema.org structured data (JSON-LD)",
-      tr: "Schema.org yapısal verisi (JSON-LD) yok",
+      en: "Google can't automatically read your clinic address, hours & services",
+      tr: "Google klinik adresinizi, çalışma saatlerinizi ve hizmetlerinizi otomatik okuyamıyor",
     },
     domEvidence: 'script[type="application/ld+json"] count=0',
     impact: {
-      en: "Misses structured Dentist / LocalBusiness signals used by search engines to understand hours and location.",
-      tr: "Arama motorlarının çalışma saatlerini ve konumu anlamasında kullanılan yapısal Dentist / LocalBusiness sinyallerini kaçırır.",
+      en: "Search engines have to guess your location and opening hours instead of displaying clear local clinic details.",
+      tr: "Arama motorları konumunuzu ve açık olduğunuz saatleri net bir işletme kartı olarak algılamakta zorlanıyor.",
     },
     fix: {
-      en: "Add a Dentist JSON-LD block containing clinic name, address, phone, and opening hours.",
-      tr: "Klinik adı, adres, telefon ve çalışma saatlerini içeren bir Dentist JSON-LD bloğu ekleyin.",
+      en: "Add a structured clinic profile with your exact name, address, phone number, and opening hours.",
+      tr: "Site altyapısına klinik adı, adres, telefon ve çalışma saatlerini içeren tanıtım bilgisini ekleyin.",
     },
   },
 ];
@@ -107,17 +107,17 @@ const hotelFindings: AuditFinding[] = [
     severity: "critical",
     effort: "1h",
     title: {
-      en: "Heavy script footprint (19 script tags)",
-      tr: "Yüksek script yükü (19 script etiketi)",
+      en: "Too many background plugins are slowing down mobile browsing",
+      tr: "Arka planda çalışan fazla eklenti mobil deneyimi ağırlaştırıyor",
     },
     domEvidence: '<script> count=19 · <link rel="stylesheet"> count=7 · html=248.2KB',
     impact: {
-      en: "Third-party booking widgets and sliders stall mobile rendering for travelers browsing on roaming connections.",
-      tr: "Üçüncü parti rezervasyon eklentileri ve sliderlar, mobil ağda gezen misafirler için ekranı yavaşlatır.",
+      en: "Booking widgets and heavy sliders stall the screen for travelers browsing on hotel Wi-Fi or roaming mobile data.",
+      tr: "Rezervasyon eklentileri ve ağır sliderlar, mobil internetle bakan misafirlerde ekranı dondurabiliyor.",
     },
     fix: {
-      en: "Defer non-critical widgets, drop unused analytics snippets, and lazy-load gallery assets below the fold.",
-      tr: "Kritik olmayan eklentilere defer verin, gereksiz analiz kodlarını temizleyin ve alt galeri görsellerini gecikmeli yükleyin.",
+      en: "Keep only essential widgets active on the first screen and load photo galleries as guests scroll.",
+      tr: "İlk ekranda sadece gerekli araçları yükleyin; galeri görsellerini kaydırdıkça açılacak şekilde ayarlayın.",
     },
   },
   {
@@ -126,16 +126,16 @@ const hotelFindings: AuditFinding[] = [
     severity: "high",
     effort: "15m",
     title: {
-      en: "No direct WhatsApp concierge link detected",
-      tr: "Doğrudan WhatsApp resepsiyon linki yok",
+      en: "Guests can't reach your reception on WhatsApp in one tap",
+      tr: "Misafirler resepsiyona tek tıkla WhatsApp'tan ulaşamıyor",
     },
     domEvidence: "tel:=true · whatsapp=false · mailto=true · cta_matches=1",
     impact: {
-      en: "International guests often message on WhatsApp to ask about airport transfers or sea-view availability before booking.",
-      tr: "Yabancı misafirler rezervasyon öncesi transfer veya deniz manzarası sormak için doğrudan WhatsApp'ı tercih eder.",
+      en: "International travelers frequently send a quick WhatsApp message about transfers or sea-view rooms before booking.",
+      tr: "Yabancı misafirler rezervasyon öncesinde transfer veya manzaralı oda sormak için doğrudan WhatsApp'ı tercih ediyor.",
     },
     fix: {
-      en: "Pair the booking button with a discreet one-tap WhatsApp concierge link inside the hero.",
+      en: "Pair your booking button with a discreet one-tap WhatsApp concierge link on the opening screen.",
       tr: "Rezervasyon butonunun yanına sade bir tek dokunuş WhatsApp danışma linki ekleyin.",
     },
   },
@@ -145,17 +145,17 @@ const hotelFindings: AuditFinding[] = [
     severity: "quick-win",
     effort: "15m",
     title: {
-      en: "Missing Open Graph share image (og:image)",
-      tr: "Paylaşım görseli (og:image) eksik",
+      en: "Sharing your link on WhatsApp shows a blank box instead of a terrace photo",
+      tr: "Linkiniz WhatsApp'ta paylaşıldığında teras fotoğrafı görünmüyor",
     },
     domEvidence: '<meta property="og:image"> -> NOT FOUND',
     impact: {
-      en: "Links shared by travelers in WhatsApp group chats show plain URLs instead of a terrace preview.",
-      tr: "Misafirlerin WhatsApp gruplarında paylaştığı linkler otel fotoğrafı yerine düz bağlantı olarak görünür.",
+      en: "When friends share your hotel link in group chats, they see a plain address instead of an inviting room preview.",
+      tr: "Misafirleriniz otelinizi arkadaş gruplarına gönderdiğinde dikkat çekici bir fotoğraf yerine düz link çıkıyor.",
     },
     fix: {
-      en: "Set a crisp 1200×630 terrace photograph as og:image with matching og:title and og:description.",
-      tr: "1200×630 boyutunda net bir teras fotoğrafını og:image olarak tanımlayın.",
+      en: "Set a bright wide photograph of your terrace as your default link sharing cover image.",
+      tr: "Terasınızdan aydınlık ve yatay bir fotoğrafı varsayılan paylaşım kapak görseli olarak ayarlayın.",
     },
   },
 ];
@@ -175,8 +175,8 @@ function createSampleClinic(): AuditReport {
         score: 61,
         status: "needs-work",
         metricSummary: {
-          en: "842ms TTFB · 186.4 KB",
-          tr: "842ms TTFB · 186.4 KB",
+          en: "Opens in ~0.8s · 186 KB",
+          tr: "Yanıt ~0.8 sn · 186 KB",
         },
       },
       {
@@ -185,8 +185,8 @@ function createSampleClinic(): AuditReport {
         score: 48,
         status: "critical",
         metricSummary: {
-          en: "Viewport OK · 9 missing alt",
-          tr: "Viewport var · 9 eksik alt",
+          en: "Phone-sized · 9 unlabeled photos",
+          tr: "Mobil uyumlu · 9 tanımsız foto",
         },
       },
       {
@@ -195,8 +195,8 @@ function createSampleClinic(): AuditReport {
         score: 38,
         status: "critical",
         metricSummary: {
-          en: "0 H1 · No WA · 1 CTA",
-          tr: "0 H1 · WA yok · 1 CTA",
+          en: "No headline · No WhatsApp",
+          tr: "Ana başlık yok · WhatsApp yok",
         },
       },
       {
@@ -205,8 +205,8 @@ function createSampleClinic(): AuditReport {
         score: 72,
         status: "needs-work",
         metricSummary: {
-          en: "HTTPS · Schema no",
-          tr: "HTTPS · Schema yok",
+          en: "Secure lock OK · No business card",
+          tr: "Güvenli bağlantı · İşletme kartı yok",
         },
       },
     ],
@@ -279,8 +279,8 @@ function createSampleClinic(): AuditReport {
       source: "deterministic",
       model: "sample-fixture",
       executiveSummary: {
-        en: "auradental-istanbul.example scored 54/100. Missing a primary H1 and direct WhatsApp/phone links creates unnecessary friction for mobile patients ready to book a consultation.",
-        tr: "auradental-istanbul.example 54/100 aldı. Ana H1 başlığının ve doğrudan WhatsApp/telefon linklerinin eksikliği, randevu almaya hazır mobil hastalar için gereksiz sürtünme yaratıyor.",
+        en: "auradental-istanbul.example scored 54/100. Visitors arriving on phones don't see a clear opening promise or a quick WhatsApp booking button — fixing those two items is the fastest way to win more patient inquiries.",
+        tr: "auradental-istanbul.example genel değerlendirmede 54/100 aldı. Telefondan gelen hastalar ilk ekranda net bir başlık ve tek tıkla WhatsApp randevu butonu görmüyor; bu iki düzeltme en hızlı hasta artışı sağlayacak adımdır.",
       },
       heroBlueprint: {
         brandName: "Aura Dental & Implant Studio",
@@ -311,9 +311,9 @@ function createSampleClinic(): AuditReport {
           tr: "Tedavileri İncele",
         },
         capabilities: [
-          { en: "Clear specialist H1 promise", tr: "Net uzmanlık H1 vaadi" },
-          { en: "One-tap WhatsApp booking", tr: "Tek dokunuş WhatsApp randevu" },
-          { en: "Structured LocalBusiness SEO", tr: "Yapısal LocalBusiness SEO" },
+          { en: "Direct WhatsApp booking", tr: "Tek dokunuş WhatsApp randevu" },
+          { en: "Clear first-screen offer", tr: "İlk ekranda net uzmanlık mesajı" },
+          { en: "Fast mobile experience", tr: "Telefonda hızlı açılış deneyimi" },
         ],
       },
     },
@@ -342,8 +342,8 @@ function createSampleHotel(): AuditReport {
         score: 49,
         status: "critical",
         metricSummary: {
-          en: "684ms TTFB · 248.2 KB",
-          tr: "684ms TTFB · 248.2 KB",
+          en: "Opens in ~0.7s · 248 KB",
+          tr: "Yanıt ~0.7 sn · 248 KB",
         },
       },
       {
@@ -352,8 +352,8 @@ function createSampleHotel(): AuditReport {
         score: 74,
         status: "needs-work",
         metricSummary: {
-          en: "Viewport OK · 3 missing alt",
-          tr: "Viewport var · 3 eksik alt",
+          en: "Phone-sized · 3 unlabeled photos",
+          tr: "Mobil uyumlu · 3 tanımsız foto",
         },
       },
       {
@@ -362,8 +362,8 @@ function createSampleHotel(): AuditReport {
         score: 58,
         status: "needs-work",
         metricSummary: {
-          en: "1 H1 · No WA · 1 CTA",
-          tr: "1 H1 · WA yok · 1 CTA",
+          en: "Headline OK · No WhatsApp",
+          tr: "Başlık var · WhatsApp yok",
         },
       },
       {
@@ -372,8 +372,8 @@ function createSampleHotel(): AuditReport {
         score: 69,
         status: "needs-work",
         metricSummary: {
-          en: "HTTPS · No og:image",
-          tr: "HTTPS · og:image yok",
+          en: "Secure lock OK · No share photo",
+          tr: "Güvenli bağlantı · Kapak fotosu yok",
         },
       },
     ],
@@ -438,16 +438,16 @@ function createSampleHotel(): AuditReport {
       cls: 0.14,
       inpMs: null,
       note: {
-        en: "Sample diagnostic profile demonstrating script-weight analysis and Hero concepting.",
-        tr: "Script yükü analizini ve Hero konseptini gösteren örnek teşhis profili.",
+        en: "Sample diagnostic profile demonstrating background add-on weight analysis.",
+        tr: "Arka plan eklenti yükü analizini gösteren örnek teşhis profili.",
       },
     },
     teardown: {
       source: "deterministic",
       model: "sample-fixture",
       executiveSummary: {
-        en: "bosphorusterrace.example scored 62/100. Trimming 19 blocking scripts and adding a one-tap WhatsApp concierge CTA will speed up mobile stays and direct bookings.",
-        tr: "bosphorusterrace.example 62/100 aldı. 19 engelleyici scripti sadeleştirmek ve tek dokunuş WhatsApp resepsiyon butonu eklemek doğrudan rezervasyonları hızlandırır.",
+        en: "bosphorusterrace.example scored 62/100. Simplifying heavy background add-ons and placing a one-tap WhatsApp concierge link beside booking will lift direct reservations.",
+        tr: "bosphorusterrace.example 62/100 aldı. Ağır arka plan eklentilerini sadeleştirmek ve rezervasyonun yanına tek dokunuş WhatsApp danışma linki eklemek doğrudan rezervasyonları artıracaktır.",
       },
       heroBlueprint: {
         brandName: "Bosphorus Terrace",
@@ -480,7 +480,7 @@ function createSampleHotel(): AuditReport {
         capabilities: [
           { en: "Fast roaming-friendly load", tr: "Mobil ağ dostu hızlı açılış" },
           { en: "Direct concierge WhatsApp", tr: "Doğrudan WhatsApp resepsiyon" },
-          { en: "Rich og:image link previews", tr: "Zengin og:image paylaşım kartı" },
+          { en: "Attractive link share cards", tr: "Şık WhatsApp paylaşım kartı" },
         ],
       },
     },

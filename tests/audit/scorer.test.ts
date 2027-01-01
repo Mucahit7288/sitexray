@@ -118,4 +118,13 @@ describe("scorer & outreach", () => {
     expect(drafts.tr.whatsapp).toContain("weak.example");
     expect(drafts.tr.emailBody).toContain("Alex");
   });
+
+  it("writes client-friendly finding titles without raw HTML/protocol jargon", () => {
+    const weak = scoreAudit(weakSite, basePs);
+    for (const finding of weak.findings) {
+      expect(finding.title.en).not.toMatch(/<h1>|TTFB|JSON-LD|og:image/i);
+      expect(finding.title.tr).not.toMatch(/<h1>|TTFB|JSON-LD|og:image/i);
+      expect(finding.domEvidence.length).toBeGreaterThan(5);
+    }
+  });
 });

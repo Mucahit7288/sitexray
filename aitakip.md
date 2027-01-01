@@ -29,18 +29,19 @@
 - `feat/open-core-audit-engine` — SSRF-safe audit engine, API routes, 11 Vitest tests (`339cbfd`)
 - `feat/landing-and-motion` — Style 02 landing scanner & Arayüz Skilli motion system (`cf57a43`)
 - `feat/diagnostic-report-workspace` — `/report/[id]` workspace, Before/After preview, EN/TR outreach generator (`4aab5ff`)
-- `chore/verification-docs-ci` — Live verification fixes, README, GitHub Actions CI & final tracker
+- `chore/verification-docs-ci` — Live verification fixes, README, GitHub Actions CI & final tracker (`0688de2`)
+- `feat/report-chapter-flow-plain-copy` — Restructured `/report/[id]` into 3 spacious sequential chapters (Analysis → Large Before/After Showcase → WhatsApp & Email Pitch) + plain client-friendly TR/EN findings with collapsible technical proofs
 
 ## Verification Results
 
 - `npx.cmd tsc --noEmit` → **0 errors**
-- `npm.cmd test` → **3/3 files, 11/11 tests passed** (`url-safety`, `html-extractor`, `scorer`)
-- `npm.cmd run build` → **clean production build** (`/` 47.5 kB, `/report/[id]` 11.8 kB)
-- **Live Browser — Desktop (`1440×900`):**
+- `npm.cmd test` → **3/3 files, 12/12 tests passed** (`url-safety`, `html-extractor`, `scorer` including plain-language finding check)
+- `npm.cmd run build` → **clean production build** (`/` 47.5 kB, `/report/[id]` 13.2 kB)
+- **Live Browser — Desktop (`1440×900`, TR Mode):**
   - `0` console errors, `0px` horizontal overflow (`1424.8px` / `1440px`)
-  - Smooth scroll, sticky monospace workflow panel, `EN ↔ TR` toggle, sample report (`/report/sample-clinic`) 4-col score cards, severity filters (`Critical` 2 / `High` 2 / `Quick Win` 1 / `All` 5), `Before / After` + `Desktop / Mobile` Hero preview toggles, `Copy WhatsApp Pitch` confirmation, `Cold Email` tab, and `Request Redesign` drawer all **PASS**.
-- **Live Browser — Mobile (`390×844`):**
-  - `0px` page horizontal overflow on `/` and `/report/sample-clinic`, `44×44px` menu toggle & drawer, clean vertical stacking of score cards, evidence console, Hero preview, and outreach panel — **PASS**.
+  - 3-chapter sequential flow verified: 4-col score strip (`Açılış Hızı`, `Mobil Deneyim`, `Müşteri Dönüşümü`, `Google & Güven`), 2-col plain Turkish findings grid (0 raw `<h1>`/`TTFB` jargon by default) + collapsible `Teknik kanıtı göster` & `Teknik Sunucu & DOM Verileri (Geliştiriciler için)` drawer, full-width `Yeni Tasarım` / `Mevcut Durum` / `Yan Yana` showcase, and `WhatsApp Metnini Kopyala` confirmed — **PASS**.
+- **Live Browser — Mobile (`390×844`, TR Mode):**
+  - `0px` horizontal overflow (`375.2px` / `390px`), clean vertical stacking of Chapter 01, Chapter 02, and Chapter 03 — **PASS**.
 
 ## Issues Caught & Fixed
 

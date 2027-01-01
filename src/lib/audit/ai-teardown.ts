@@ -146,8 +146,8 @@ function buildDeterministicTeardown(
     source: "deterministic",
     model: "deterministic-fallback",
     executiveSummary: {
-      en: `${extracted.domain} scored ${overallScore}/100 across our 4-pillar audit. The highest-leverage fix is "${topIssueEn}", which directly impacts mobile clarity and inbound inquiries.`,
-      tr: `${extracted.domain} dört sütunlu analizde ${overallScore}/100 aldı. En yüksek etkili iyileştirme "${topIssueTr}" maddesidir; doğrudan mobil netliği ve gelen talepleri etkiler.`,
+      en: `${extracted.domain} scored ${overallScore}/100. The single biggest quick win to get more customer inquiries is fixing: "${topIssueEn}".`,
+      tr: `${extracted.domain} genel değerlendirmede ${overallScore}/100 aldı. Daha fazla müşteri talebi almak için ilk öncelikli adım: "${topIssueTr}".`,
     },
     heroBlueprint,
   };
@@ -186,11 +186,12 @@ export async function generateTeardown(
       model: siteConfig.audit.geminiModel,
       store: false,
       input: [
-        "You are SiteXray's conversion & editorial UX strategist.",
+        "You are SiteXray's conversion & editorial UX strategist writing for a non-technical business owner.",
         "Return strict JSON matching the schema in both English (en) and Turkish (tr).",
         "CRITICAL HONESTY RULE: Use ONLY facts from the extracted site data below. NEVER invent customer reviews, fake star ratings, fake revenue numbers, years in business, or client counts.",
+        "PLAIN LANGUAGE RULE: Avoid developer jargon like DOM, TTFB, H1, JSON-LD, viewport, or meta tags in executiveSummary and capabilities.",
         "Keep headlineStart short (2-5 words) and headlineItalic short (2-3 words).",
-        "Keep executiveSummary concise (2 sentences max) citing the real score and top finding.",
+        "Keep executiveSummary concise (2 friendly sentences max) citing the real score and top business issue.",
         `DATA: ${JSON.stringify(promptPayload)}`,
       ].join("\n"),
       response_format: {
