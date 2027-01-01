@@ -89,6 +89,7 @@ export interface Dictionary {
       analysis: string;
       preview: string;
       outreach: string;
+      nextSteps: string;
     };
     provenance: {
       liveScan: string;
@@ -104,6 +105,8 @@ export interface Dictionary {
       printPdf: string;
       outreachJump: string;
       requestRedesign: string;
+      salesMode: string;
+      clientPreview: string;
     };
     overallScore: string;
     scannedAt: string;
@@ -158,6 +161,22 @@ export interface Dictionary {
     beforeContactTitle: string;
     afterSectionsTitle: string;
     afterContactTitle: string;
+    themes: {
+      label: string;
+      editorial: string;
+      obsidian: string;
+      boutique: string;
+    };
+    clientCta: {
+      eyebrow: string;
+      titleStart: string;
+      titleItalic: string;
+      subtitle: string;
+      whatsappCta: string;
+      emailCta: string;
+      printCta: string;
+      responseNote: string;
+    };
     outreachEyebrow: string;
     outreachTitleStart: string;
     outreachTitleItalic: string;
