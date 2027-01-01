@@ -31,7 +31,8 @@
 - `feat/diagnostic-report-workspace` — `/report/[id]` workspace, Before/After preview, EN/TR outreach generator (`4aab5ff`)
 - `chore/verification-docs-ci` — Live verification fixes, README, GitHub Actions CI & final tracker (`0688de2`)
 - `feat/report-chapter-flow-plain-copy` — Restructured `/report/[id]` into 3 spacious sequential chapters + plain client-friendly TR/EN findings (`65b5252`)
-- `feat/motion-transitions-scrollable-preview` — Added 4 distinct transitions (`xray-shutter`, `slide-curtain`, `aperture-home`, `EN↔TR` circular wave ripple) + scrollable full-page Desktop/Mobile/Compare Before & After previews
+- `feat/motion-transitions-scrollable-preview` — Added 4 distinct transitions (`xray-shutter`, `slide-curtain`, `aperture-home`, `EN↔TR` circular wave ripple) + scrollable full-page Desktop/Mobile/Compare Before & After previews (`6b95bc1`)
+- `chore/update-contact-config` — Configured real WhatsApp (`+90 551 134 84 73`) and Gmail (`Mucahit7288@gmail.com`) in `src/config/site.ts`; prepared gitignored `.env.local` for Gemini & PageSpeed keys
 
 ## Verification Results
 
